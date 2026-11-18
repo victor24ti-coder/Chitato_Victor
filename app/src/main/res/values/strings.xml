@@ -72,4 +72,24 @@
     <string name="status_berjalan">Berjalan</string>
     <string name="status_selesai">Selesai</string>
     <string name="status_bekerja">Bekerja</string>
+
+    <!-- OnBoarding Strings -->
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Lanjut</string>
+    <string name="onboarding_start">Mulai Sekarang</string>
+
+    <string name="onboarding_title_1">Kelola Data Lapangan</string>
+    <string name="onboarding_desc_1">Catat data pelatihan, peserta, dan sertifikasi langsung dari lapangan — tanpa harus kembali ke kantor.</string>
+
+    <string name="onboarding_title_2">Monitor Alumni Real-time</string>
+    <string name="onboarding_desc_2">Pantau status alumni Disnaker: bekerja, berwirausaha, atau belum bekerja secara akurat dan terstruktur.</string>
+
+    <string name="onboarding_title_3">Akses Aman Berbasis Peran</string>
+    <string name="onboarding_desc_3">Login dengan hak akses per peran (Admin, Staf, LPK). Data terlindungi, laporan siap export kapan saja.</string>
+
+    <!-- Arsip Strings -->
+    <string name="title_arsip">Arsip &amp; Dokumen</string>
+    <string name="subtitle_arsip">Pusat arsip berkas, SK pengesahan, dan histori kegiatan</string>
+    <string name="arsip_tab_dokumen">Dokumen &amp; SK Dinas</string>
+    <string name="arsip_tab_pelatihan">Riwayat Pelatihan</string>
 </resources>

@@ -42,6 +42,10 @@ class WebActivity : AppCompatActivity() {
             setDisplayShowHomeEnabled(true)
         }
 
+        binding.toolbar.navigationIcon?.setTint(
+            androidx.core.content.ContextCompat.getColor(this, R.color.nav_icon_ghost)
+        )
+
         binding.toolbar.setNavigationOnClickListener {
             handleBackNavigation()
         }

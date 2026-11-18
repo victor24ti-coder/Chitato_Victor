@@ -16,6 +16,9 @@ class ProfileActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbarProfile)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
+        binding.toolbarProfile.navigationIcon?.setTint(
+            androidx.core.content.ContextCompat.getColor(this, R.color.nav_icon_ghost)
+        )
         binding.toolbarProfile.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }

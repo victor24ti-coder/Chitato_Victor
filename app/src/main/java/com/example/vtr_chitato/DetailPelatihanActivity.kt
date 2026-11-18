@@ -34,6 +34,11 @@ class DetailPelatihanActivity : AppCompatActivity() {
             setDisplayShowHomeEnabled(true)
         }
 
+        // Ghost back button: hampir tidak kelihatan di toolbar maroon
+        binding.toolbar.navigationIcon?.setTint(
+            androidx.core.content.ContextCompat.getColor(this, R.color.nav_icon_ghost)
+        )
+
         binding.toolbar.setNavigationOnClickListener {
             finish()
         }

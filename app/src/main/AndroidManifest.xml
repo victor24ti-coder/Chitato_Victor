@@ -14,6 +14,14 @@
         android:theme="@style/Theme.VTRChitato">
 
         <activity
+            android:name=".PemaganganActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LpkActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".DetailPelatihanActivity"
             android:exported="false" />
 
@@ -35,6 +43,10 @@
 
         <activity
             android:name=".BaseActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".OnBoardingActivity"
             android:exported="false" />
 
         <activity

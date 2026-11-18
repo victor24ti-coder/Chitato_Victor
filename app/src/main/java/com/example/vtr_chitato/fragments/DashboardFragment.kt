@@ -56,6 +56,22 @@ class DashboardFragment : Fragment() {
             startActivity(Intent(requireContext(), DaftarPelatihanActivity::class.java))
         }
 
+        // Klik modul Pemagangan → buka PemaganganActivity
+        binding.cardModulPemagangan.setOnClickListener {
+            startActivity(Intent(requireContext(), com.example.vtr_chitato.PemaganganActivity::class.java))
+        }
+
+        // Klik modul LPK → buka LpkActivity
+        binding.cardModulLpk.setOnClickListener {
+            startActivity(Intent(requireContext(), com.example.vtr_chitato.LpkActivity::class.java))
+        }
+
+        // Klik modul Sertifikasi → buka info sertifikasi
+        binding.cardModulSertifikasi.setOnClickListener {
+            val intent = Intent(requireContext(), DaftarPelatihanActivity::class.java)
+            startActivity(intent)
+        }
+
         // Klik modul Job Fair → navigasi ke tab Job Fair di bottom nav
         binding.cardModulJobFair.setOnClickListener {
             requireActivity().let { activity ->

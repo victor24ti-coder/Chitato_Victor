@@ -45,6 +45,42 @@ class AuthActivity : AppCompatActivity() {
             binding.btnBiometric.visibility = android.view.View.GONE
         }
 
+        // Auto-fill jika Remember Me aktif
+        val isRemembered = sp.getBoolean("remember_me", false)
+        if (isRemembered) {
+            binding.cbRemember.isChecked = true
+            binding.etUsername.setText(sp.getString("saved_username", ""))
+        }
+
+        // --- Toggle Show / Hide Password ---
+        var isPasswordVisible = false
+        binding.btnTogglePassword.setOnClickListener {
+            isPasswordVisible = !isPasswordVisible
+            if (isPasswordVisible) {
+                binding.etPassword.transformationMethod =
+                    android.text.method.HideReturnsTransformationMethod.getInstance()
+                binding.btnTogglePassword.setColorFilter(
+                    ContextCompat.getColor(this, R.color.brand_primary)
+                )
+            } else {
+                binding.etPassword.transformationMethod =
+                    android.text.method.PasswordTransformationMethod.getInstance()
+                binding.btnTogglePassword.setColorFilter(
+                    ContextCompat.getColor(this, R.color.text_secondary)
+                )
+            }
+            binding.etPassword.setSelection(binding.etPassword.text.length)
+        }
+
+        // --- Lupa Kata Sandi ---
+        binding.tvForgotPassword.setOnClickListener {
+            Toast.makeText(
+                this,
+                "Silakan hubungi Administrator IT Disnaker Riau untuk reset kata sandi.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
         // --- Tombol Login Manual ---
         binding.btnLogin.setOnClickListener {
             val username = binding.etUsername.text.toString().trim()
@@ -60,7 +96,17 @@ class AuthActivity : AppCompatActivity() {
                     && username == spUsername && password == spPassword
 
             if (rule1 || rule2) {
-                sp.edit().putBoolean("isLogin", true).apply()
+                val editor = sp.edit()
+                editor.putBoolean("isLogin", true)
+                if (binding.cbRemember.isChecked) {
+                    editor.putBoolean("remember_me", true)
+                    editor.putString("saved_username", username)
+                } else {
+                    editor.putBoolean("remember_me", false)
+                    editor.remove("saved_username")
+                }
+                editor.apply()
+
                 startActivity(Intent(this, BaseActivity::class.java))
                 finish()
             } else {

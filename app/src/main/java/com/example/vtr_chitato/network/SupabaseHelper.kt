@@ -17,7 +17,7 @@ import java.net.URL
 object SupabaseHelper {
 
     const val BASE_URL = "https://bpqiqcxpujhhentiktfx.supabase.co"
-    const val API_KEY = "sb_publishable_dRcG80k2IYK2v-xwCeZJGg_c4wM1Fti"
+    const val API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJwcWlxY3hwdWpoaGVudGlrdGZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTUyNzQsImV4cCI6MjExMTE3MTI3NH0.9JqAebySPhRPp3xl48jxACfDv02eczfW3SAAP99y7Ts"
 
     /**
      * Melakukan HTTP GET ke Supabase PostgREST
@@ -99,8 +99,7 @@ object SupabaseHelper {
         try {
             val url = URL("$BASE_URL/rest/v1/$endpoint")
             conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST" // beberapa JVM HttpURLConnection perlu POST dengan X-HTTP-Method-Override atau PATCH
-                setRequestProperty("X-HTTP-Method-Override", "PATCH")
+                requestMethod = "PATCH"
                 setRequestProperty("apikey", API_KEY)
                 setRequestProperty("Authorization", "Bearer $API_KEY")
                 setRequestProperty("Content-Type", "application/json")

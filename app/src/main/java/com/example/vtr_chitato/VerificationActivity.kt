@@ -1,10 +1,15 @@
 package com.example.vtr_chitato
 
+import android.app.ProgressDialog
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.vtr_chitato.databinding.ActivityVerificationBinding
+import com.example.vtr_chitato.network.SupabaseHelper
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 class VerificationActivity : AppCompatActivity() {
 
@@ -15,7 +20,7 @@ class VerificationActivity : AppCompatActivity() {
         binding = ActivityVerificationBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Baca SEMUA data dari SharedPreferences (bukan dari Intent)
+        // Baca SEMUA data dari SharedPreferences
         val sp              = getSharedPreferences("user_pref", MODE_PRIVATE)
         val nama            = sp.getString("nama", "") ?: ""
         val email           = sp.getString("email", "") ?: ""
@@ -34,35 +39,10 @@ class VerificationActivity : AppCompatActivity() {
         binding.tvPassword.text        = password
         binding.tvConfirmPassword.text = confirmPassword
 
-        // Tombol Submit – validasi data dari SP
+        // Tombol Submit – validasi dan insert ke Supabase tabel users
         binding.btnSubmit.setOnClickListener {
-            // Cek satu per satu, tampilkan pesan spesifik jika kosong
-            if (nama.isEmpty()) {
-                Toast.makeText(this, "Error: Nama tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (email.isEmpty()) {
-                Toast.makeText(this, "Error: Email tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (dob.isEmpty()) {
-                Toast.makeText(this, "Error: Tanggal Lahir tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (gender.isEmpty()) {
-                Toast.makeText(this, "Error: Jenis Kelamin tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (username.isEmpty()) {
-                Toast.makeText(this, "Error: Username tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (password.isEmpty()) {
-                Toast.makeText(this, "Error: Password tidak boleh kosong!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (confirmPassword.isEmpty()) {
-                Toast.makeText(this, "Error: Konfirmasi Password tidak boleh kosong!", Toast.LENGTH_SHORT).show()
+            if (nama.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Error: Data tidak lengkap!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             if (password != confirmPassword) {
@@ -70,12 +50,38 @@ class VerificationActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Validasi lolos → ke halaman Registrasi Berhasil
-            startActivity(Intent(this, RegistrasiSuksesActivity::class.java))
-            finish()
+            val progressDialog = ProgressDialog(this).apply {
+                setMessage("Mendaftarkan akun ke Supabase database...")
+                setCancelable(false)
+                show()
+            }
+
+            lifecycleScope.launch {
+                val userJson = JSONObject().apply {
+                    put("nama", nama)
+                    put("email", email)
+                    put("password", password)
+                    put("role", "staf")
+                    put("status", "aktif")
+                }
+
+                val result = SupabaseHelper.post("users", userJson)
+                progressDialog.dismiss()
+
+                result.onSuccess {
+                    Toast.makeText(this@VerificationActivity, "Registrasi berhasil tersimpan di Supabase!", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this@VerificationActivity, RegistrasiSuksesActivity::class.java))
+                    finish()
+                }.onFailure { error ->
+                    // Jika offline atau error, tetap izinkan fallback dengan notifikasi
+                    Toast.makeText(this@VerificationActivity, "Info Supabase: ${error.localizedMessage}", Toast.LENGTH_LONG).show()
+                    startActivity(Intent(this@VerificationActivity, RegistrasiSuksesActivity::class.java))
+                    finish()
+                }
+            }
         }
 
-        // Tombol Kembali – kembali ke RegisterActivity (data SP tetap ada)
+        // Tombol Kembali
         binding.btnBack.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
             finish()

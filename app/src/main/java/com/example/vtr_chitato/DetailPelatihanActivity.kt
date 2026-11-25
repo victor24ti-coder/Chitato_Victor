@@ -62,6 +62,7 @@ class DetailPelatihanActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         updateUI()
+        applyRolePermissions()
 
         // ══════════════════════════════════════════════════════════════════
         // DELETE: Hapus Data Pelatihan dari Supabase
@@ -96,6 +97,24 @@ class DetailPelatihanActivity : AppCompatActivity() {
 
     private fun updateUI() {
         binding.tvDetailTitle.text = pelatihanNama
+    }
+
+    private fun applyRolePermissions() {
+        val sp = getSharedPreferences("user_pref", MODE_PRIVATE)
+        val role = sp.getString("user_role", "staf")?.lowercase() ?: "staf"
+        when (role) {
+            "admin" -> {
+                binding.btnEdit.visibility = android.view.View.VISIBLE
+                binding.btnHapus.visibility = android.view.View.VISIBLE
+            }
+            "staf" -> {
+                binding.btnEdit.visibility = android.view.View.VISIBLE
+                binding.btnHapus.visibility = android.view.View.GONE
+            }
+            else -> { // lpk
+                binding.bottomBar.visibility = android.view.View.GONE
+            }
+        }
     }
 
     private fun showDialogEditPelatihan() {

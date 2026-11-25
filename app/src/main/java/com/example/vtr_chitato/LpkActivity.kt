@@ -50,7 +50,13 @@ class LpkActivity : AppCompatActivity() {
         )
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        // CREATE: FAB Tambah LPK Baru
+        // CREATE: FAB Tambah LPK Baru (sembunyikan jika role LPK)
+        val userRole = getSharedPreferences("user_pref", MODE_PRIVATE)
+            .getString("user_role", "staf")?.lowercase() ?: "staf"
+        if (userRole == "lpk") {
+            binding.fabAddLpk.visibility = android.view.View.GONE
+        }
+
         binding.fabAddLpk.setOnClickListener {
             showDialogTambahLpk()
         }
@@ -132,20 +138,42 @@ class LpkActivity : AppCompatActivity() {
     }
 
     /**
-     * Menu Pilihan Opsi untuk item LPK (Update / Delete)
+     * Menu Pilihan Opsi untuk item LPK berdasarkan Role (RBAC)
      */
     private fun showDialogOptionLpk(item: LpkItem) {
-        val options = arrayOf("Ubah Data LPK (Update)", "Hapus LPK (Delete)", "Lihat Detail")
-        AlertDialog.Builder(this)
-            .setTitle(item.namaLpk)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showDialogEditLpk(item)
-                    1 -> confirmDeleteLpk(item)
-                    2 -> Toast.makeText(this, "${item.namaLpk}\n${item.kejuruan}\n${item.alamat}", Toast.LENGTH_LONG).show()
-                }
+        val userRole = getSharedPreferences("user_pref", MODE_PRIVATE)
+            .getString("user_role", "staf")?.lowercase() ?: "staf"
+
+        when (userRole) {
+            "admin" -> {
+                val options = arrayOf("Ubah Data LPK (Update)", "Hapus LPK (Delete)", "Lihat Detail")
+                AlertDialog.Builder(this)
+                    .setTitle(item.namaLpk)
+                    .setItems(options) { _, which ->
+                        when (which) {
+                            0 -> showDialogEditLpk(item)
+                            1 -> confirmDeleteLpk(item)
+                            2 -> Toast.makeText(this, "${item.namaLpk}\n${item.kejuruan}\n${item.alamat}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    .show()
             }
-            .show()
+            "staf" -> {
+                val options = arrayOf("Ubah Data LPK (Update)", "Lihat Detail")
+                AlertDialog.Builder(this)
+                    .setTitle(item.namaLpk)
+                    .setItems(options) { _, which ->
+                        when (which) {
+                            0 -> showDialogEditLpk(item)
+                            1 -> Toast.makeText(this, "${item.namaLpk}\n${item.kejuruan}\n${item.alamat}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    .show()
+            }
+            else -> { // lpk
+                Toast.makeText(this, "${item.namaLpk}\n${item.kejuruan}\n${item.alamat}", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     /**

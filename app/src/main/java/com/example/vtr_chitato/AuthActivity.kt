@@ -1,6 +1,8 @@
 package com.example.vtr_chitato
 
+import android.app.ProgressDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -9,7 +11,10 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.vtr_chitato.databinding.ActivityAuthBinding
+import com.example.vtr_chitato.network.SupabaseHelper
+import kotlinx.coroutines.launch
 
 /**
  * AuthActivity — Login screen dengan dua metode autentikasi:
@@ -81,36 +86,98 @@ class AuthActivity : AppCompatActivity() {
             ).show()
         }
 
-        // --- Tombol Login Manual ---
+        // --- Tombol Login Manual (Supabase Role-Based + Fallback Lokal) ---
         binding.btnLogin.setOnClickListener {
             val username = binding.etUsername.text.toString().trim()
             val password = binding.etPassword.text.toString().trim()
 
-            val spUsername = sp.getString("username", "") ?: ""
-            val spPassword = sp.getString("password", "") ?: ""
+            if (username.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Email/Username dan kata sandi harus diisi!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-            // rule1: username == password (akun default awal)
-            val rule1 = username.isNotEmpty() && username == password
-            // rule2: cocok dengan akun tersimpan di SharedPreferences
-            val rule2 = username.isNotEmpty() && password.isNotEmpty()
-                    && username == spUsername && password == spPassword
+            val progressDialog = ProgressDialog(this).apply {
+                setMessage("Memverifikasi akun & role...")
+                setCancelable(false)
+                show()
+            }
 
-            if (rule1 || rule2) {
-                val editor = sp.edit()
-                editor.putBoolean("isLogin", true)
-                if (binding.cbRemember.isChecked) {
-                    editor.putBoolean("remember_me", true)
-                    editor.putString("saved_username", username)
-                } else {
-                    editor.putBoolean("remember_me", false)
-                    editor.remove("saved_username")
+            lifecycleScope.launch {
+                val encodedEmail = Uri.encode(username)
+                val encodedPass = Uri.encode(password)
+                val result = SupabaseHelper.get("users?email=eq.$encodedEmail&password=eq.$encodedPass&select=*")
+                progressDialog.dismiss()
+
+                var loginSuccess = false
+                var userNama = username
+                var userRole = "staf"
+                var accountInactive = false
+
+                result.onSuccess { jsonArray ->
+                    if (jsonArray.length() > 0) {
+                        val userObj = jsonArray.getJSONObject(0)
+                        val status = userObj.optString("status", "aktif")
+                        if (!status.equals("aktif", ignoreCase = true)) {
+                            accountInactive = true
+                        } else {
+                            loginSuccess = true
+                            userNama = userObj.optString("nama", username)
+                            userRole = userObj.optString("role", "staf")
+                        }
+                    }
                 }
-                editor.apply()
 
-                startActivity(Intent(this, BaseActivity::class.java))
-                finish()
-            } else {
-                Toast.makeText(this, "Login gagal! Username atau password salah.", Toast.LENGTH_SHORT).show()
+                if (accountInactive) {
+                    Toast.makeText(this@AuthActivity, "Akun Anda berstatus nonaktif. Hubungi Admin Disnaker.", Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+
+                // Fallback ke verifikasi lokal jika tidak ditemukan di Supabase / offline
+                if (!loginSuccess) {
+                    val spUsername = sp.getString("username", "") ?: ""
+                    val spPassword = sp.getString("password", "") ?: ""
+                    val spEmail = sp.getString("email", "") ?: ""
+
+                    val rule1 = username == password
+                    val rule2 = (username == spUsername || username == spEmail) && password == spPassword
+
+                    if (rule1 || rule2) {
+                        loginSuccess = true
+                        userNama = sp.getString("nama", username)?.takeIf { it.isNotBlank() } ?: username
+                        userRole = when {
+                            username.contains("admin", ignoreCase = true) -> "admin"
+                            username.contains("lpk", ignoreCase = true) -> "lpk"
+                            else -> "staf"
+                        }
+                    }
+                }
+
+                if (loginSuccess) {
+                    val editor = sp.edit()
+                    editor.putBoolean("isLogin", true)
+                    editor.putString("user_nama", userNama)
+                    editor.putString("user_email", username)
+                    editor.putString("user_role", userRole)
+                    if (binding.cbRemember.isChecked) {
+                        editor.putBoolean("remember_me", true)
+                        editor.putString("saved_username", username)
+                    } else {
+                        editor.putBoolean("remember_me", false)
+                        editor.remove("saved_username")
+                    }
+                    editor.apply()
+
+                    val roleLabel = when (userRole.lowercase()) {
+                        "admin" -> "Admin Disnaker"
+                        "lpk" -> "Mitra LPK"
+                        else -> "Staf Disnaker"
+                    }
+                    Toast.makeText(this@AuthActivity, "Selamat datang, $userNama ($roleLabel)", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this@AuthActivity, BaseActivity::class.java))
+                    finish()
+                } else {
+                    Toast.makeText(this@AuthActivity, "Login gagal! Email/Username atau password salah.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 

@@ -34,10 +34,18 @@ class ProfileFragment : Fragment() {
             setDisplayHomeAsUpEnabled(false)
         }
 
-        // Ambil username dari SharedPreferences dan tampilkan
+        // Ambil nama & role dari SharedPreferences dan tampilkan
         val sharedPref = requireContext().getSharedPreferences("user_pref", android.content.Context.MODE_PRIVATE)
-        val username = sharedPref.getString("username", "Pengguna")
-        binding.tvProfileName.text = username ?: "Pengguna"
+        val userNama = sharedPref.getString("user_nama", null)
+            ?: sharedPref.getString("username", "Pengguna")
+            ?: "Pengguna"
+        val userRole = sharedPref.getString("user_role", "staf") ?: "staf"
+        val roleLabel = when (userRole.lowercase()) {
+            "admin" -> "Admin Disnaker"
+            "lpk"   -> "Mitra LPK"
+            else    -> "Staf Disnaker"
+        }
+        binding.tvProfileName.text = "$userNama ($roleLabel)"
 
         // Tombol Logout
         binding.btnLogoutProfile.setOnClickListener {

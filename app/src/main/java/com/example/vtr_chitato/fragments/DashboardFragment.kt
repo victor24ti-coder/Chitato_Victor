@@ -51,6 +51,18 @@ class DashboardFragment : Fragment() {
             setDisplayHomeAsUpEnabled(false)
         }
 
+        // Tampilkan Nama & Role dinamis dari SharedPreferences
+        val sp = requireContext().getSharedPreferences("user_pref", android.content.Context.MODE_PRIVATE)
+        val userNama = sp.getString("user_nama", "Rina") ?: "Rina"
+        val userRole = sp.getString("user_role", "staf") ?: "staf"
+        val firstName = userNama.split(" ").firstOrNull() ?: userNama
+        binding.tvGreeting.text = "Halo, $firstName"
+        binding.tvUserRole.text = when (userRole.lowercase()) {
+            "admin" -> "Admin Disnaker"
+            "lpk"   -> "Mitra LPK"
+            else    -> "Staf Disnaker"
+        }
+
         // Klik modul Pelatihan → buka DaftarPelatihanActivity
         binding.cardModulPelatihan.setOnClickListener {
             startActivity(Intent(requireContext(), DaftarPelatihanActivity::class.java))

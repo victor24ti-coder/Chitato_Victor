@@ -12,9 +12,9 @@ import com.example.vtr_chitato.R
  */
 object StatusBadge {
 
-    private val hijau = setOf("disetujui", "aktif", "bekerja", "kompeten", "dibuka", "lulus", "terverifikasi")
-    private val amber = setOf("menunggu", "berjalan", "pendaftaran", "wirausaha", "seleksi", "proses seleksi", "terdaftar")
-    private val biru = setOf("selesai")
+    private val hijau = setOf("disetujui", "aktif", "bekerja", "kompeten", "dibuka", "lulus", "terverifikasi", "tambah", "admin")
+    private val amber = setOf("menunggu", "berjalan", "pendaftaran", "wirausaha", "seleksi", "proses seleksi", "terdaftar", "ubah", "verifikasi", "lpk")
+    private val biru = setOf("selesai", "login", "logout", "ekspor", "staf")
 
     fun apply(tv: TextView, status: String) {
         tv.text = label(status)

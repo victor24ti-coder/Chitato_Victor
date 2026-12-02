@@ -26,6 +26,22 @@
             android:exported="false" />
 
         <activity
+            android:name=".ManajemenPenggunaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RiwayatAktivitasActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".VerifikasiDataActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".StatusDataSayaActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".LpkActivity"
             android:exported="false" />
 

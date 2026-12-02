@@ -18,6 +18,7 @@ import com.example.vtr_chitato.databinding.ActivityListCrudBinding
 import com.example.vtr_chitato.model.CardRow
 import com.example.vtr_chitato.network.AktivitasLogger
 import com.example.vtr_chitato.session.SessionManager
+import com.example.vtr_chitato.session.requireRole
 import com.example.vtr_chitato.viewmodel.DataListViewModel
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
@@ -59,11 +60,16 @@ abstract class BaseListActivity : AppCompatActivity() {
     open fun onAddClick() {}
     open val emptyText: String = "Belum ada data"
 
+    /** Role yang boleh membuka halaman ini (null = semua role) */
+    open val allowedRoles: Set<String>? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        session = SessionManager(this)
+        if (!requireRole(this, session, allowedRoles)) return
+
         binding = ActivityListCrudBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        session = SessionManager(this)
 
         enableEdgeToEdge()
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->

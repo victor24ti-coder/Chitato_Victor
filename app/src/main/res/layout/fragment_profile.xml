@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:background="@color/surface_canvas">
 
-    <!-- Toolbar -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbarProfile"
         android:layout_width="match_parent"
@@ -30,29 +29,31 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Avatar -->
-            <ImageView
-                android:id="@+id/imgProfileAvatar"
-                android:layout_width="100dp"
-                android:layout_height="100dp"
+            <!-- Avatar inisial -->
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
                 android:layout_marginTop="8dp"
-                android:contentDescription="@string/nav_profil"
-                android:src="@drawable/ic_avatar_rina"
-                app:tint="@color/brand_primary" />
+                android:background="@drawable/bg_stat_card_primary"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="RW"
+                android:textColor="@color/brand_primary"
+                android:textSize="34sp"
+                android:textStyle="bold" />
 
-            <!-- Nama -->
             <TextView
                 android:id="@+id/tvProfileName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="Rina Wulandari"
+                android:text="Nama Pengguna"
                 android:textColor="@color/text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <!-- Role -->
             <TextView
                 android:id="@+id/tvProfileRole"
                 android:layout_width="wrap_content"
@@ -65,7 +66,7 @@
                 android:textColor="@color/badge_running_text"
                 android:textSize="13sp" />
 
-            <!-- Info Card -->
+            <!-- Info akun -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -74,41 +75,6 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- NIP -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="NIP"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="197804052005012003"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <!-- Unit Kerja -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Unit Kerja"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Bidang Pelatihan &amp; Produktivitas"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <!-- Email -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -120,14 +86,84 @@
                     android:id="@+id/tvProfileEmail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="rina@disnaker.go.id"
+                    android:text="-"
                     android:textColor="@color/brand_primary"
                     android:textSize="14sp" />
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Instansi"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvProfileUnit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Dinas Tenaga Kerja Provinsi Riau"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hak Akses"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvProfileAkses"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="-"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- Logout Button -->
+            <!-- Menu akun -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_rounded_card"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/menuRiwayat"
+                    style="@style/Widget.Simandat.ProfileMenu"
+                    android:text="Riwayat Aktivitas"
+                    app:drawableStartCompat="@drawable/ic_calendar" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/border_light" />
+
+                <TextView
+                    android:id="@+id/menuPassword"
+                    style="@style/Widget.Simandat.ProfileMenu"
+                    android:text="Ubah Kata Sandi"
+                    app:drawableStartCompat="@drawable/ic_shield" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/border_light" />
+
+                <TextView
+                    android:id="@+id/menuWeb"
+                    style="@style/Widget.Simandat.ProfileMenu"
+                    android:text="Portal Web Kemnaker"
+                    app:drawableStartCompat="@drawable/ic_location" />
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogoutProfile"
                 android:layout_width="match_parent"
@@ -139,7 +175,13 @@
                 android:textSize="14sp"
                 app:cornerRadius="12dp" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/login_version"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

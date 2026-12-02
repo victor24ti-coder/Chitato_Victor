@@ -1,183 +1,164 @@
 package com.example.vtr_chitato.fragments
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import com.example.vtr_chitato.BaseActivity
 import com.example.vtr_chitato.DaftarPelatihanActivity
+import com.example.vtr_chitato.LaporanActivity
+import com.example.vtr_chitato.LpkActivity
+import com.example.vtr_chitato.ManajemenPenggunaActivity
+import com.example.vtr_chitato.PemaganganActivity
+import com.example.vtr_chitato.PerusahaanMitraActivity
 import com.example.vtr_chitato.R
+import com.example.vtr_chitato.RiwayatAktivitasActivity
+import com.example.vtr_chitato.SertifikasiActivity
+import com.example.vtr_chitato.StatistikActivity
+import com.example.vtr_chitato.StatusDataSayaActivity
+import com.example.vtr_chitato.VerifikasiDataActivity
+import com.example.vtr_chitato.adapter.ModulGridAdapter
 import com.example.vtr_chitato.databinding.FragmentDashboardBinding
-import com.github.mikephil.charting.animation.Easing
-import com.github.mikephil.charting.charts.PieChart
-import com.github.mikephil.charting.data.PieData
-import com.github.mikephil.charting.data.PieDataSet
-import com.github.mikephil.charting.data.PieEntry
-import com.github.mikephil.charting.formatter.PercentFormatter
+import com.example.vtr_chitato.databinding.ViewStatCardBinding
+import com.example.vtr_chitato.model.Modul
+import com.example.vtr_chitato.session.SessionManager
+import com.example.vtr_chitato.util.ChartStyle
+import com.example.vtr_chitato.util.Fmt
+import com.example.vtr_chitato.util.StatusBadge
+import com.example.vtr_chitato.viewmodel.DashboardViewModel
+import org.json.JSONObject
 
 /**
- * DashboardFragment — Beranda utama SIMANDAT Disnaker.
- * Menampilkan statistik ringkas dan modul layanan.
+ * DashboardFragment — Beranda utama SIMANDAT Disnaker (dashboard monitoring).
  *
- * Fitur Baru: MPAndroidChart — Pie Chart Tracer Study Alumni
- * Library: com.github.PhilJay:MPAndroidChart:v3.1.0
- * Referensi:
- * - GitHub: https://github.com/PhilJay/MPAndroidChart
- * - YouTube (Coding with Mitch): https://www.youtube.com/watch?v=3JGLM1mqUBg
+ * Isi menyesuaikan role:
+ *  - Statistik ringkas dari Supabase (Admin/Staf: data ketenagakerjaan; LPK: status datanya)
+ *  - Menu "Modul Layanan" (GridView) berbeda untuk Admin, Staf, dan LPK
+ *  - Aktivitas terbaru dari tabel `aktivitas`
+ *  - Pie chart MPAndroidChart: Tracer Study (internal) / status verifikasi (LPK)
+ *  - Ikon lonceng menampilkan jumlah data yang menunggu verifikasi
  */
 class DashboardFragment : Fragment() {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    private val viewModel: DashboardViewModel by viewModels()
+    private lateinit var session: SessionManager
+    private lateinit var modulAdapter: ModulGridAdapter
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        session = SessionManager(requireContext())
 
-        // Setup Toolbar
         (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbarDashboard)
         (requireActivity() as AppCompatActivity).supportActionBar?.apply {
             title = getString(R.string.title_dashboard)
             setDisplayHomeAsUpEnabled(false)
         }
 
-        // Tampilkan Nama & Role dinamis dari SharedPreferences
-        val sp = requireContext().getSharedPreferences("user_pref", android.content.Context.MODE_PRIVATE)
-        val userNama = sp.getString("user_nama", "Rina") ?: "Rina"
-        val userRole = sp.getString("user_role", "staf") ?: "staf"
-        val firstName = userNama.split(" ").firstOrNull() ?: userNama
-        binding.tvGreeting.text = "Halo, $firstName"
-        binding.tvUserRole.text = when (userRole.lowercase()) {
-            "admin" -> "Admin Disnaker"
-            "lpk"   -> "Mitra LPK"
-            else    -> "Staf Disnaker"
+        binding.tvGreeting.text = "Halo, ${session.nama.split(" ").first()}"
+        binding.tvUserRole.text = session.roleLabel
+
+        // Menu modul sesuai role (GridView)
+        val moduls = Modul.untukRole(session.role)
+        modulAdapter = ModulGridAdapter(requireContext(), moduls)
+        binding.gvModul.adapter = modulAdapter
+        binding.gvModul.setOnItemClickListener { _, _, position, _ -> bukaModul(moduls[position].key) }
+
+        binding.tvLihatSemua.setOnClickListener { bukaModul(Modul.RIWAYAT) }
+        binding.bellContainer.setOnClickListener {
+            bukaModul(if (session.isLpk) Modul.STATUS_SAYA else Modul.VERIFIKASI)
         }
 
-        // Klik modul Pelatihan → buka DaftarPelatihanActivity
-        binding.cardModulPelatihan.setOnClickListener {
-            startActivity(Intent(requireContext(), DaftarPelatihanActivity::class.java))
-        }
-
-        // Klik modul Pemagangan → buka PemaganganActivity
-        binding.cardModulPemagangan.setOnClickListener {
-            startActivity(Intent(requireContext(), com.example.vtr_chitato.PemaganganActivity::class.java))
-        }
-
-        // Klik modul LPK → buka LpkActivity
-        binding.cardModulLpk.setOnClickListener {
-            startActivity(Intent(requireContext(), com.example.vtr_chitato.LpkActivity::class.java))
-        }
-
-        // Klik modul Sertifikasi → buka SertifikasiActivity
-        binding.cardModulSertifikasi.setOnClickListener {
-            startActivity(Intent(requireContext(), com.example.vtr_chitato.SertifikasiActivity::class.java))
-        }
-
-        // Klik modul Job Fair → navigasi ke tab Job Fair di bottom nav
-        binding.cardModulJobFair.setOnClickListener {
-            requireActivity().let { activity ->
-                if (activity is com.example.vtr_chitato.BaseActivity) {
-                    activity.binding.bottomNavView.selectedItemId =
-                        com.example.vtr_chitato.R.id.nav_jobfair
-                }
-            }
-        }
-
-        // Klik modul Tracer → navigasi ke tab Tracer di bottom nav
-        binding.cardModulTracer.setOnClickListener {
-            requireActivity().let { activity ->
-                if (activity is com.example.vtr_chitato.BaseActivity) {
-                    activity.binding.bottomNavView.selectedItemId =
-                        com.example.vtr_chitato.R.id.nav_tracer
-                }
-            }
-        }
-
-        // ── Fitur Baru: Setup Pie Chart MPAndroidChart ──────────────────────────
-        setupTracerPieChart(binding.chartTracerStudy)
+        viewModel.data.observe(viewLifecycleOwner) { data -> if (data != null) render(data) }
     }
 
-    /**
-     * Mengkonfigurasi dan mengisi PieChart dengan data Tracer Study alumni.
-     * Data menunjukkan status alumni: Bekerja, Wirausaha, Belum Bekerja.
-     *
-     * Menggunakan MPAndroidChart v3.1.0 dari JitPack (com.github.PhilJay).
-     * Sumber: https://github.com/PhilJay/MPAndroidChart
-     */
-    private fun setupTracerPieChart(chart: PieChart) {
-        // Data Tracer Study (dalam persentase dari 4.120 total alumni)
-        // Sumber data: contoh data dashboard Disnaker Riau
-        val entries = listOf(
-            PieEntry(62f, "Bekerja"),      // 62% alumni bekerja
-            PieEntry(16f, "Wirausaha"),    // 16% alumni berwirausaha
-            PieEntry(22f, "Belum Bekerja") // 22% alumni belum bekerja
-        )
+    override fun onResume() {
+        super.onResume()
+        // Refresh setiap kembali ke beranda agar angka selalu terbaru
+        viewModel.load(session.userId, session.isInternal, session.isAdmin, force = true)
+    }
 
-        // Warna slice mengikuti color palette aplikasi (Maroon, Amber, Abu)
-        val colors = listOf(
-            Color.parseColor("#9F1239"), // brand_primary (maroon) — Bekerja
-            Color.parseColor("#F59E0B"), // amber gold — Wirausaha
-            Color.parseColor("#9CA3AF")  // abu-abu netral — Belum Bekerja
-        )
-
-        // Konfigurasi DataSet
-        val dataSet = PieDataSet(entries, "").apply {
-            this.colors = colors
-            sliceSpace = 3f          // jarak antar slice (dp)
-            selectionShift = 6f      // efek "pop" saat slice di-tap
-            valueTextSize = 13f
-            valueTextColor = Color.WHITE
-            valueTypeface = android.graphics.Typeface.DEFAULT_BOLD
+    private fun render(data: DashboardViewModel.DashboardData) {
+        val cards = listOf(binding.stat1, binding.stat2, binding.stat3, binding.stat4)
+        data.stats.forEachIndexed { i, stat ->
+            // Pola warna kartu: maroon, amber, amber, maroon (seperti desain Figma)
+            setStat(cards[i], stat, primary = i == 0 || i == 3)
         }
 
-        // Buat PieData dengan formatter persentase
-        val pieData = PieData(dataSet).apply {
-            setValueFormatter(PercentFormatter(chart))
+        val pendingKey = if (session.isLpk) Modul.STATUS_SAYA else Modul.VERIFIKASI
+        modulAdapter.setBadge(pendingKey, data.pending)
+        binding.tvBellBadge.visibility = if (data.pending > 0) View.VISIBLE else View.GONE
+        binding.tvBellBadge.text = if (data.pending > 99) "99+" else data.pending.toString()
+
+        renderAktivitas(data.aktivitas)
+
+        binding.tvChartTitle.text = data.chartTitle
+        binding.tvChartSubtitle.text = data.chartSubtitle
+        val colors = if (session.isLpk) listOf(ChartStyle.HIJAU, ChartStyle.AMBER, ChartStyle.MAROON)
+        else listOf(ChartStyle.MAROON, ChartStyle.AMBER, ChartStyle.ABU)
+        ChartStyle.pie(
+            binding.chartTracerStudy, data.chart, colors,
+            centerText = if (session.isLpk) "Status\nData" else "Alumni\nTracer Study"
+        )
+    }
+
+    private fun setStat(card: ViewStatCardBinding, stat: DashboardViewModel.Stat, primary: Boolean) {
+        card.tvStatValue.text = stat.value
+        card.tvStatLabel.text = stat.label
+        card.root.setBackgroundResource(if (primary) R.drawable.bg_stat_card_primary else R.drawable.bg_stat_card_amber)
+        card.tvStatValue.setTextColor(requireContext().getColor(if (primary) R.color.brand_primary else R.color.brand_secondary))
+    }
+
+    private fun renderAktivitas(list: List<JSONObject>) {
+        binding.llAktivitas.removeAllViews()
+        binding.tvAktivitasKosong.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvAktivitasKosong.text = "Belum ada aktivitas"
+        list.forEach { o ->
+            val item = layoutInflater.inflate(R.layout.item_data_card, binding.llAktivitas, false)
+            item.findViewById<TextView>(R.id.tvTitle).text = Fmt.str(o, "keterangan")
+            item.findViewById<TextView>(R.id.tvSubtitle).text =
+                if (session.isAdmin) "${Fmt.str(o, "user_nama")} • ${Fmt.waktu(Fmt.str(o, "created_at"))}"
+                else Fmt.waktu(Fmt.str(o, "created_at"))
+            StatusBadge.apply(item.findViewById(R.id.tvStatus), o.optString("aksi").lowercase())
+            item.findViewById<View>(R.id.metaRow).visibility = View.GONE
+            item.findViewById<android.widget.ImageView>(R.id.ivIcon).setImageResource(R.drawable.ic_tracer)
+            item.setOnClickListener { bukaModul(Modul.RIWAYAT) }
+            binding.llAktivitas.addView(item)
         }
+    }
 
-        // Konfigurasi tampilan PieChart
-        chart.apply {
-            data = pieData
-            description.isEnabled = false    // sembunyikan deskripsi default
-            isDrawHoleEnabled = true          // donut chart
-            holeRadius = 42f                  // ukuran lubang tengah
-            transparentCircleRadius = 47f
-            setHoleColor(Color.TRANSPARENT)  // method, bukan property
-            setUsePercentValues(true)         // tampilkan nilai sebagai %
-            setEntryLabelColor(Color.WHITE)
-            setEntryLabelTextSize(11f)
-            isRotationEnabled = true          // bisa di-rotate manual
-
-            // Legend (keterangan warna) di bawah chart
-            legend.apply {
-                isEnabled = true
-                textSize = 12f
-                textColor = Color.parseColor("#374151") // text_primary
-                formSize = 12f
-                xEntrySpace = 16f
-            }
-
-            // Teks di tengah donut
-            centerText = "Alumni\nTracer Study"
-            setCenterTextSize(13f)
-            setCenterTextColor(Color.parseColor("#9F1239"))
-            setCenterTextTypeface(android.graphics.Typeface.DEFAULT_BOLD)
-
-            // Animasi masuk (Easing dari MPAndroidChart)
-            animateY(1200, Easing.EaseInOutQuad)
-
-            // Refresh chart
-            invalidate()
+    /** Navigasi dari menu modul ke halaman terkait */
+    private fun bukaModul(key: String) {
+        val target: Class<*>? = when (key) {
+            Modul.PELATIHAN -> DaftarPelatihanActivity::class.java
+            Modul.PEMAGANGAN -> PemaganganActivity::class.java
+            Modul.SERTIFIKASI -> SertifikasiActivity::class.java
+            Modul.LPK -> LpkActivity::class.java
+            Modul.PERUSAHAAN -> PerusahaanMitraActivity::class.java
+            Modul.VERIFIKASI -> VerifikasiDataActivity::class.java
+            Modul.STATUS_SAYA -> StatusDataSayaActivity::class.java
+            Modul.PENGGUNA -> ManajemenPenggunaActivity::class.java
+            Modul.STATISTIK -> StatistikActivity::class.java
+            Modul.LAPORAN -> LaporanActivity::class.java
+            Modul.RIWAYAT -> RiwayatAktivitasActivity::class.java
+            else -> null
+        }
+        when {
+            target != null -> startActivity(Intent(requireContext(), target))
+            // Job Fair & Tracer ada di bottom navigation → pindah tab
+            key == Modul.JOBFAIR -> (activity as? BaseActivity)?.binding?.bottomNavView?.selectedItemId = R.id.nav_jobfair
+            key == Modul.TRACER -> (activity as? BaseActivity)?.binding?.bottomNavView?.selectedItemId = R.id.nav_tracer
         }
     }
 

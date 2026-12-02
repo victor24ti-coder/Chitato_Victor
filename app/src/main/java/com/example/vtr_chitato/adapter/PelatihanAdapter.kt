@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.example.vtr_chitato.R
 import com.example.vtr_chitato.model.PelatihanItem
+import com.example.vtr_chitato.util.StatusBadge
 
 /**
  * PelatihanAdapter — Custom Adapter (extends BaseAdapter)
@@ -50,16 +51,8 @@ class PelatihanAdapter(
         holder.lpk.text = item.lpk
         holder.peserta.text = "${item.peserta} Peserta"
         holder.tanggal.text = item.tanggal
-        holder.status.text = item.status
-
-        // Warna badge status dinamis
-        if (item.status == "Berjalan") {
-            holder.status.setBackgroundResource(R.drawable.bg_badge_running)
-            holder.status.setTextColor(context.getColor(R.color.badge_running_text))
-        } else {
-            holder.status.setBackgroundResource(R.drawable.bg_badge_completed)
-            holder.status.setTextColor(context.getColor(R.color.badge_completed_text))
-        }
+        // Warna badge status dinamis (Berjalan, Selesai, Menunggu, Ditolak)
+        StatusBadge.apply(holder.status, item.status)
 
         return view
     }

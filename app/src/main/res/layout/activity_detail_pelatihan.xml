@@ -20,7 +20,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:titleTextColor="@color/white" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:fillViewport="true"
@@ -35,7 +35,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Program Summary Maroon Card -->
+            <!-- ═══════ Kartu Ringkasan Program (Maroon) ═══════ -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -49,46 +49,50 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <RelativeLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
                         <ImageView
                             android:id="@+id/iconDetailHeader"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:contentDescription="Icon"
+                            android:contentDescription="Ikon pelatihan"
                             app:srcCompat="@drawable/ic_book"
                             app:tint="@color/brand_secondary" />
 
-                        <TextView
-                            android:id="@+id/tvDetailTitle"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
-                            android:layout_toEndOf="@id/iconDetailHeader"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Pelatihan Teknisi Las"
-                            android:textColor="@color/white"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvDetailTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Memuat..."
+                                android:textColor="@color/white"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDetailLpk"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="-"
+                                android:textColor="@color/surface_warning"
+                                android:textSize="14sp" />
+                        </LinearLayout>
 
                         <TextView
+                            android:id="@+id/tvDetailStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_below="@id/tvDetailTitle"
-                            android:layout_marginStart="12dp"
-                            android:layout_toEndOf="@id/iconDetailHeader"
-                            android:fontFamily="sans-serif"
-                            android:text="LPK Karya Mandiri"
-                            android:textColor="@color/surface_warning"
-                            android:textSize="14sp" />
-
-                        <!-- Status Badge: Berjalan -->
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
                             android:background="@drawable/bg_badge_running"
                             android:fontFamily="sans-serif-medium"
                             android:paddingHorizontal="10dp"
@@ -96,7 +100,7 @@
                             android:text="@string/status_berjalan"
                             android:textColor="@color/badge_running_text"
                             android:textSize="11sp" />
-                    </RelativeLayout>
+                    </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
@@ -104,326 +108,218 @@
                         android:layout_marginVertical="14dp"
                         android:background="#40FFFFFF" />
 
-                    <!-- Details Row: Date & Location -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
-                        <!-- Date -->
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/tvDetailTanggal"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:drawablePadding="6dp"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:text="-"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            app:drawableStartCompat="@drawable/ic_calendar"
+                            app:drawableTint="@color/surface_warning" />
 
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="Calendar"
-                                app:srcCompat="@drawable/ic_calendar"
-                                app:tint="@color/surface_warning" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:fontFamily="sans-serif"
-                                android:text="12 - 24 Mei 2024"
-                                android:textColor="@color/white"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <!-- Location -->
-                        <LinearLayout
-                            android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/tvDetailJenis"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            android:drawablePadding="6dp"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="Location"
-                                app:srcCompat="@drawable/ic_location"
-                                app:tint="@color/surface_warning" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:fontFamily="sans-serif"
-                                android:text="Workshop Las Segati"
-                                android:textColor="@color/white"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
+                            android:text="-"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            app:drawableStartCompat="@drawable/ic_location"
+                            app:drawableTint="@color/surface_warning" />
                     </LinearLayout>
-
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Tab Layout Buttons Bar -->
-            <LinearLayout
+            <!-- ═══════ TabLayout: Info / Peserta / Sertifikat ═══════ -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabDetail"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_rounded_card"
-                android:backgroundTint="@color/surface_card"
-                android:orientation="horizontal"
-                android:padding="3dp">
+                android:padding="3dp"
+                app:tabGravity="fill"
+                app:tabIndicator="@drawable/bg_tab_indicator"
+                app:tabIndicatorColor="@color/brand_primary"
+                app:tabIndicatorFullWidth="true"
+                app:tabIndicatorGravity="stretch"
+                app:tabMode="fixed"
+                app:tabRippleColor="@android:color/transparent"
+                app:tabSelectedTextColor="@color/white"
+                app:tabTextColor="@color/text_secondary" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="@string/tab_info"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <!-- Active Tab: Peserta -->
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/brand_primary"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center"
-                    android:text="@string/tab_peserta"
-                    android:textColor="@color/white"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="@string/tab_sertifikat"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- Participant Section Header -->
-            <RelativeLayout
+            <!-- ── Tab 1: Info ── -->
+            <LinearLayout
+                android:id="@+id/panelInfo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp">
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_rounded_card"
+                android:orientation="vertical"
+                android:padding="16dp">
 
                 <TextView
+                    style="@style/TextAppearance.Simandat.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/section_daftar_peserta"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:text="Deskripsi Program" />
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_alignParentEnd="true"
-                    android:contentDescription="Search"
-                    app:srcCompat="@drawable/ic_search"
-                    app:tint="@color/text_secondary" />
-            </RelativeLayout>
+                <TextView
+                    android:id="@+id/tvInfoDeskripsi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="-"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
 
-            <!-- Participant List Card -->
-            <androidx.cardview.widget.CardView
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="@color/border_light" />
+
+                <!-- Baris info diisi dari kode (label : nilai) -->
+                <LinearLayout
+                    android:id="@+id/infoRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- ── Tab 2: Peserta ── -->
+            <LinearLayout
+                android:id="@+id/panelPeserta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/surface_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp">
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <!-- Participant 1: Ahmad Pratama -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_rounded_card"
-                            android:backgroundTint="@color/surface_canvas"
-                            android:fontFamily="sans-serif-medium"
-                            android:gravity="center"
-                            android:text="AP"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="13sp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Ahmad Pratama"
-                                android:textColor="@color/text_primary"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="NIK: 1401****"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <TextView
+                            style="@style/TextAppearance.Simandat.Section"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_working"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="@string/status_bekerja"
-                            android:textColor="@color/badge_working_text"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="10dp"
-                        android:background="@color/border_light" />
-
-                    <!-- Participant 2: Nadia Salsabila -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                            android:text="@string/section_daftar_peserta" />
 
                         <TextView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_rounded_card"
-                            android:backgroundTint="@color/surface_canvas"
-                            android:fontFamily="sans-serif-medium"
-                            android:gravity="center"
-                            android:text="NS"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="13sp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Nadia Salsabila"
-                                android:textColor="@color/text_primary"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="NIK: 1402****"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <TextView
+                            android:id="@+id/tvPesertaCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_completed"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="@string/status_selesai"
-                            android:textColor="@color/badge_completed_text"
-                            android:textSize="11sp" />
+                            android:text="0 peserta"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="10dp"
-                        android:background="@color/border_light" />
-
-                    <!-- Participant 3: Rizky Setiawan -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_rounded_card"
-                            android:backgroundTint="@color/surface_canvas"
-                            android:fontFamily="sans-serif-medium"
-                            android:gravity="center"
-                            android:text="RS"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="13sp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Rizky Setiawan"
-                                android:textColor="@color/text_primary"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="NIK: 1403****"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_running"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="@string/status_berjalan"
-                            android:textColor="@color/badge_running_text"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTambahPeserta"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="+ Peserta"
+                        android:textSize="12sp" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
 
+                <EditText
+                    android:id="@+id/etCariPeserta"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:autofillHints="none"
+                    android:background="@drawable/bg_input_field"
+                    android:drawableStart="@drawable/ic_search"
+                    android:drawablePadding="8dp"
+                    android:hint="Cari peserta"
+                    android:inputType="text"
+                    android:paddingHorizontal="12dp"
+                    android:textSize="13sp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPeserta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:nestedScrollingEnabled="false" />
+
+                <TextView
+                    android:id="@+id/tvPesertaEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="20dp"
+                    android:text="Belum ada peserta terdaftar"
+                    android:textColor="@color/text_secondary"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- ── Tab 3: Sertifikat ── -->
+            <LinearLayout
+                android:id="@+id/panelSertifikat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/TextAppearance.Simandat.Section"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sertifikat Diterbitkan" />
+
+                <TextView
+                    android:id="@+id/tvSertifikatCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 sertifikat"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSertifikat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:nestedScrollingEnabled="false" />
+
+                <TextView
+                    android:id="@+id/tvSertifikatEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="20dp"
+                    android:text="Belum ada sertifikat untuk pelatihan ini"
+                    android:textColor="@color/text_secondary"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Action Bar (Hapus & Edit) -->
+    <!-- Bottom Action Bar (Hapus & Edit) — tampil sesuai role -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"

@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.vtr_chitato.R
 import com.example.vtr_chitato.model.PelatihanItem
+import com.example.vtr_chitato.util.StatusBadge
 
 /**
  * PelatihanRvAdapter — RecyclerView Adapter
@@ -43,16 +44,8 @@ class PelatihanRvAdapter(
         holder.tvLpk.text = item.lpk
         holder.tvPeserta.text = "${item.peserta} Peserta"
         holder.tvTanggal.text = item.tanggal
-        holder.tvStatus.text = item.status
-
-        // Badge warna dinamis
-        if (item.status == "Berjalan") {
-            holder.tvStatus.setBackgroundResource(R.drawable.bg_badge_running)
-            holder.tvStatus.setTextColor(context.getColor(R.color.badge_running_text))
-        } else {
-            holder.tvStatus.setBackgroundResource(R.drawable.bg_badge_completed)
-            holder.tvStatus.setTextColor(context.getColor(R.color.badge_completed_text))
-        }
+        // Badge warna dinamis (Berjalan, Selesai, Menunggu, Ditolak)
+        StatusBadge.apply(holder.tvStatus, item.status)
 
         holder.itemView.setOnClickListener { onItemClick(item) }
     }

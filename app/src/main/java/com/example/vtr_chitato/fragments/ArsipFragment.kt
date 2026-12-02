@@ -15,6 +15,10 @@ import com.example.vtr_chitato.R
 import com.example.vtr_chitato.adapter.PelatihanAdapter
 import com.example.vtr_chitato.databinding.FragmentArsipBinding
 import com.example.vtr_chitato.model.PelatihanItem
+import com.example.vtr_chitato.network.SupabaseHelper
+import com.example.vtr_chitato.util.Fmt
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class ArsipFragment : Fragment() {
     private var _binding: FragmentArsipBinding? = null
@@ -116,65 +120,42 @@ class ArsipFragment : Fragment() {
 
     /**
      * Kategori: Riwayat Pelatihan
-     * Menggunakan CustomAdapter (PelatihanAdapter)
+     * Data pelatihan berstatus "selesai" dari Supabase, ditampilkan dengan
+     * CustomAdapter (PelatihanAdapter — BaseAdapter untuk ListView).
      */
     private fun loadRiwayatPelatihan() {
-        val riwayatPelatihan = listOf(
-            PelatihanItem(
-                id = 201,
-                nama = "Pelatihan Pengelasan Konstruksi & Pipa",
-                lpk = "LPK Mitra Logam Mandiri — Batch 2",
-                peserta = 35,
-                tanggal = "Selesai: 15 Des 2024",
-                status = "Selesai",
-                iconResId = R.drawable.ic_briefcase
-            ),
-            PelatihanItem(
-                id = 202,
-                nama = "Pelatihan Digital Marketing & Konten Kreatif",
-                lpk = "LPK Cahaya Media — Batch 4",
-                peserta = 28,
-                tanggal = "Selesai: 28 Nov 2024",
-                status = "Selesai",
-                iconResId = R.drawable.ic_book
-            ),
-            PelatihanItem(
-                id = 203,
-                nama = "Pelatihan Teknisi Pendingin Ruang & AC",
-                lpk = "LPK Dingin Sejahtera — Batch 1",
-                peserta = 24,
-                tanggal = "Selesai: 10 Okt 2024",
-                status = "Selesai",
-                iconResId = R.drawable.ic_cert
-            ),
-            PelatihanItem(
-                id = 204,
-                nama = "Pelatihan Barista & Manajemen Kafe",
-                lpk = "LPK Kuliner Riau — Batch 3",
-                peserta = 20,
-                tanggal = "Selesai: 18 Agu 2024",
-                status = "Selesai",
-                iconResId = R.drawable.ic_book
-            ),
-            PelatihanItem(
-                id = 205,
-                nama = "Pelatihan Tata Busana & Desain Mode",
-                lpk = "LPK Karya Busana — Batch 2",
-                peserta = 30,
-                tanggal = "Selesai: 05 Jul 2024",
-                status = "Selesai",
-                iconResId = R.drawable.ic_cert
+        binding.lvArsip.adapter = null
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = SupabaseHelper.get(
+                "pelatihan?status=eq.selesai&status_verifikasi=eq.disetujui&select=*&order=tanggal_selesai.desc.nullslast"
             )
-        )
-
-        val customAdapter = PelatihanAdapter(requireContext(), riwayatPelatihan)
-        binding.lvArsip.adapter = customAdapter
-
-        binding.lvArsip.setOnItemClickListener { _, _, position, _ ->
-            val item = riwayatPelatihan[position]
-            val intent = Intent(requireContext(), DetailPelatihanActivity::class.java)
-            intent.putExtra("pelatihan_nama", item.nama)
-            startActivity(intent)
+            val b = _binding ?: return@launch
+            val arr = result.getOrNull()
+            if (arr == null) {
+                Toast.makeText(requireContext(), "Gagal memuat riwayat pelatihan", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val riwayatPelatihan = (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                PelatihanItem(
+                    id = o.optInt("id"),
+                    nama = o.optString("nama_pelatihan"),
+                    lpk = "${o.optString("jenis_pelatihan")} • ${o.optString("jurusan")}",
+                    peserta = o.optInt("kuota"),
+                    tanggal = "Selesai: ${Fmt.tanggal(o.optString("tanggal_selesai"))}",
+                    status = "Selesai",
+                    iconResId = R.drawable.ic_book
+                )
+            }
+            if (riwayatPelatihan.isEmpty()) {
+                Toast.makeText(requireContext(), "Belum ada pelatihan yang selesai", Toast.LENGTH_SHORT).show()
+            }
+            b.lvArsip.adapter = PelatihanAdapter(requireContext(), riwayatPelatihan)
+            b.lvArsip.setOnItemClickListener { _, _, position, _ ->
+                val intent = Intent(requireContext(), DetailPelatihanActivity::class.java)
+                intent.putExtra("pelatihan_id", riwayatPelatihan[position].id)
+                startActivity(intent)
+            }
         }
     }
 

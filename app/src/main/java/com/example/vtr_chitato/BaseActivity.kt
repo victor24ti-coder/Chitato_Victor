@@ -1,5 +1,6 @@
 package com.example.vtr_chitato
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -12,6 +13,10 @@ import com.example.vtr_chitato.fragments.JobFairFragment
 import com.example.vtr_chitato.fragments.ProfileFragment
 import com.example.vtr_chitato.fragments.TracerFragment
 
+/**
+ * BaseActivity — wadah utama setelah login: BottomNavigationView + Fragment.
+ * Bisa dibuka langsung ke tab tertentu lewat extra [EXTRA_TAB] (id menu).
+ */
 class BaseActivity : AppCompatActivity() {
     internal lateinit var binding: ActivityBaseBinding
 
@@ -27,12 +32,6 @@ class BaseActivity : AppCompatActivity() {
             insets
         }
 
-        // Tampilkan DashboardFragment sebagai default saat pertama kali dibuka
-        if (savedInstanceState == null) {
-            replaceFragment(DashboardFragment())
-            binding.bottomNavView.selectedItemId = R.id.nav_dashboard
-        }
-
         binding.bottomNavView.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_dashboard -> { replaceFragment(DashboardFragment()); true }
@@ -43,6 +42,17 @@ class BaseActivity : AppCompatActivity() {
                 else -> false
             }
         }
+
+        // Tampilkan tab yang diminta (default: Dashboard) saat pertama kali dibuka
+        if (savedInstanceState == null) {
+            binding.bottomNavView.selectedItemId = intent.getIntExtra(EXTRA_TAB, R.id.nav_dashboard)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val tab = intent.getIntExtra(EXTRA_TAB, 0)
+        if (tab != 0) binding.bottomNavView.selectedItemId = tab
     }
 
     fun replaceFragment(fragment: Fragment) {
@@ -50,5 +60,9 @@ class BaseActivity : AppCompatActivity() {
             .replace(binding.fragmentContainer.id, fragment)
             // addToBackStack dinonaktifkan agar tombol back langsung keluar aplikasi
             .commit()
+    }
+
+    companion object {
+        const val EXTRA_TAB = "open_tab"
     }
 }

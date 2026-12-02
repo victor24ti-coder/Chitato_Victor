@@ -44,15 +44,16 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif"
-            android:text="@string/subtitle_daftar_pelatihan"
+            android:text="Memuat program..."
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <!-- Search Field with Filter Icon -->
+        <!-- Search Field with Filter Button (membuka Bottom Sheet filter) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -75,106 +76,60 @@
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
-            <ImageButton
-                android:id="@+id/btnFilter"
+            <FrameLayout
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_rounded_card"
-                android:backgroundTint="@color/brand_primary"
-                android:contentDescription="@string/search_hint"
-                app:srcCompat="@drawable/ic_filter"
-                app:tint="@color/white" />
+                android:layout_marginStart="8dp">
+
+                <ImageButton
+                    android:id="@+id/btnFilter"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_rounded_card"
+                    android:backgroundTint="@color/brand_primary"
+                    android:contentDescription="Filter pelatihan"
+                    app:srcCompat="@drawable/ic_filter"
+                    app:tint="@color/white" />
+
+                <!-- Jumlah filter aktif -->
+                <TextView
+                    android:id="@+id/tvFilterCount"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="2dp"
+                    android:background="@drawable/bg_badge_running"
+                    android:backgroundTint="@color/brand_secondary"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
 
-        <!-- Horizontal Filter Chips -->
+        <!-- Chip filter tahun (dibuat dinamis dari data) -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:scrollbars="none">
 
-            <LinearLayout
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupTahun"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <!-- Chip 1: Semua (Active) -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/brand_primary"
-                    android:fontFamily="sans-serif-medium"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="8dp"
-                    android:text="Semua"
-                    android:textColor="@color/white"
-                    android:textSize="13sp" />
-
-                <!-- Chip 2: 2025 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/surface_card"
-                    android:fontFamily="sans-serif"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="8dp"
-                    android:text="2025"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <!-- Chip 3: 2024 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/surface_card"
-                    android:fontFamily="sans-serif"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="8dp"
-                    android:text="2024"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <!-- Chip 4: Teknis -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/surface_card"
-                    android:fontFamily="sans-serif"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="8dp"
-                    android:text="Teknis"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <!-- Chip 5: Jasa -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_rounded_card"
-                    android:backgroundTint="@color/surface_card"
-                    android:fontFamily="sans-serif"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="8dp"
-                    android:text="Jasa"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
         </HorizontalScrollView>
 
         <!-- Section Label -->
         <TextView
+            android:id="@+id/tvResultInfo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="6dp"
             android:fontFamily="sans-serif"
             android:text="Menampilkan program pelatihan"
             android:textColor="@color/text_secondary"
@@ -194,6 +149,33 @@
         app:layout_constraintBottom_toTopOf="@+id/bottomNavContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawableTop="@drawable/ic_book"
+        android:drawablePadding="8dp"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="Tidak ada pelatihan yang cocok"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/rvPelatihan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/rvPelatihan" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/brand_primary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/rvPelatihan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/rvPelatihan" />
 
     <!-- Floating Action Button (+) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton

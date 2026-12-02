@@ -78,10 +78,9 @@ class DashboardFragment : Fragment() {
             startActivity(Intent(requireContext(), com.example.vtr_chitato.LpkActivity::class.java))
         }
 
-        // Klik modul Sertifikasi → buka info sertifikasi
+        // Klik modul Sertifikasi → buka SertifikasiActivity
         binding.cardModulSertifikasi.setOnClickListener {
-            val intent = Intent(requireContext(), DaftarPelatihanActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), com.example.vtr_chitato.SertifikasiActivity::class.java))
         }
 
         // Klik modul Job Fair → navigasi ke tab Job Fair di bottom nav

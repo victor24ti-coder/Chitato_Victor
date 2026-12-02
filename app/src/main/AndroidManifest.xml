@@ -18,6 +18,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".SertifikasiActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PerusahaanMitraActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".LpkActivity"
             android:exported="false" />
 

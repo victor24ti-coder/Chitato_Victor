@@ -3,6 +3,7 @@ package com.example.vtr_chitato
 import android.app.ProgressDialog
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
@@ -12,40 +13,41 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.vtr_chitato.databinding.ActivityAuthBinding
+import com.example.vtr_chitato.network.AktivitasLogger
 import com.example.vtr_chitato.network.SupabaseHelper
+import com.example.vtr_chitato.network.SupabaseHelper.enc
+import com.example.vtr_chitato.session.SessionManager
 import kotlinx.coroutines.launch
-import org.json.JSONArray
+import org.json.JSONObject
 
 /**
- * AuthActivity — Login screen dengan dua metode autentikasi:
- * 1. Autentikasi Supabase REST API ke tabel `users`
- * 2. Fallback Rule 1 (username = password) & Rule 2 (username/password di SharedPreferences)
+ * AuthActivity — Login dengan hak akses per peran (Admin, Staf, LPK).
+ *
+ * Akun & role HANYA diverifikasi dari tabel `users` di Supabase, sehingga
+ * role tidak bisa "ditebak" dari username. Akun berstatus nonaktif
+ * (misal hasil registrasi yang belum diaktifkan Admin) ditolak.
  */
 class AuthActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAuthBinding
+    private lateinit var session: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val sp = getSharedPreferences("user_pref", MODE_PRIVATE)
+        session = SessionManager(this)
+        val sp = getSharedPreferences(SessionManager.PREF_NAME, MODE_PRIVATE)
 
-        // Periksa apakah perangkat mendukung biometrik
-        val biometricManager = BiometricManager.from(this)
-        val canAuthenticate = biometricManager.canAuthenticate(BIOMETRIC_STRONG or DEVICE_CREDENTIAL)
-        val hasAccount = sp.getString("username", "").orEmpty().isNotEmpty()
-
-        if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS && hasAccount) {
-            binding.btnBiometric.visibility = android.view.View.VISIBLE
-        } else {
-            binding.btnBiometric.visibility = android.view.View.GONE
-        }
+        // Tombol biometrik hanya muncul jika perangkat mendukung & pernah login dengan akun Supabase
+        val canAuthenticate = BiometricManager.from(this)
+            .canAuthenticate(BIOMETRIC_STRONG or DEVICE_CREDENTIAL)
+        binding.btnBiometric.visibility =
+            if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS && session.hasSavedAccount) View.VISIBLE else View.GONE
 
         // Auto-fill jika Remember Me aktif
-        val isRemembered = sp.getBoolean("remember_me", false)
-        if (isRemembered) {
+        if (sp.getBoolean("remember_me", false)) {
             binding.cbRemember.isChecked = true
             binding.etUsername.setText(sp.getString("saved_username", ""))
         }
@@ -54,23 +56,16 @@ class AuthActivity : AppCompatActivity() {
         var isPasswordVisible = false
         binding.btnTogglePassword.setOnClickListener {
             isPasswordVisible = !isPasswordVisible
-            if (isPasswordVisible) {
-                binding.etPassword.transformationMethod =
-                    android.text.method.HideReturnsTransformationMethod.getInstance()
-                binding.btnTogglePassword.setColorFilter(
-                    ContextCompat.getColor(this, R.color.brand_primary)
-                )
-            } else {
-                binding.etPassword.transformationMethod =
-                    android.text.method.PasswordTransformationMethod.getInstance()
-                binding.btnTogglePassword.setColorFilter(
-                    ContextCompat.getColor(this, R.color.text_secondary)
-                )
-            }
+            binding.etPassword.transformationMethod = if (isPasswordVisible)
+                android.text.method.HideReturnsTransformationMethod.getInstance()
+            else
+                android.text.method.PasswordTransformationMethod.getInstance()
+            binding.btnTogglePassword.setColorFilter(
+                ContextCompat.getColor(this, if (isPasswordVisible) R.color.brand_primary else R.color.text_secondary)
+            )
             binding.etPassword.setSelection(binding.etPassword.text.length)
         }
 
-        // Lupa Kata Sandi
         binding.tvForgotPassword.setOnClickListener {
             Toast.makeText(
                 this,
@@ -79,129 +74,87 @@ class AuthActivity : AppCompatActivity() {
             ).show()
         }
 
-        // Tombol Login Utama (Verifikasi Supabase + Fallback Rule 1 & Rule 2)
-        binding.btnLogin.setOnClickListener {
-            val usernameInput = binding.etUsername.text.toString().trim()
-            val passwordInput = binding.etPassword.text.toString().trim()
-
-            if (usernameInput.isEmpty() || passwordInput.isEmpty()) {
-                Toast.makeText(this, "Email/Username dan kata sandi harus diisi!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val progressDialog = ProgressDialog(this).apply {
-                setMessage("Memverifikasi akun dari database Supabase...")
-                setCancelable(false)
-                show()
-            }
-
-            lifecycleScope.launch {
-                // 1. Cek langsung persis email
-                var result = SupabaseHelper.get("users?email=eq.$usernameInput&password=eq.$passwordInput&select=*")
-
-                // 2. Jika tidak ketemu, cek email dengan ilike (misal 'admin' -> admin@example.com)
-                var jsonArray = result.getOrNull()
-                if (jsonArray == null || jsonArray.length() == 0) {
-                    val searchPattern = if (usernameInput.contains("@")) usernameInput else "$usernameInput%"
-                    result = SupabaseHelper.get("users?email=ilike.$searchPattern&password=eq.$passwordInput&select=*")
-                    jsonArray = result.getOrNull()
-                }
-
-                // 3. Jika masih tidak ketemu, cek kolom nama
-                if (jsonArray == null || jsonArray.length() == 0) {
-                    result = SupabaseHelper.get("users?nama=ilike.%25$usernameInput%25&password=eq.$passwordInput&select=*")
-                    jsonArray = result.getOrNull()
-                }
-
-                progressDialog.dismiss()
-
-                var supabaseSuccess = false
-                var userNama = usernameInput
-                var userRole = "staf"
-
-                if (jsonArray != null && jsonArray.length() > 0) {
-                    val userObj = jsonArray.getJSONObject(0)
-                    val status = userObj.optString("status", "aktif")
-                    if (status.equals("aktif", ignoreCase = true)) {
-                        supabaseSuccess = true
-                        userNama = userObj.optString("nama", usernameInput)
-                        userRole = userObj.optString("role", "staf")
-                    } else {
-                        Toast.makeText(this@AuthActivity, "Akun Anda berstatus nonaktif. Hubungi Admin Disnaker.", Toast.LENGTH_LONG).show()
-                        return@launch
-                    }
-                }
-
-                if (supabaseSuccess) {
-                    processSuccessfulLogin(userNama, usernameInput, userRole)
-                } else {
-                    // Jika Supabase tidak menemukan cocok, periksa Rule 1 & Rule 2 lokal
-                    val handledLocally = checkLocalRules(usernameInput, passwordInput)
-                    if (!handledLocally) {
-                        Toast.makeText(this@AuthActivity, "Login gagal! Email/Username atau password salah.", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
-
-        // Tombol Biometrik
-        binding.btnBiometric.setOnClickListener {
-            showBiometricPrompt()
-        }
-
-        // Teks "Daftar" → ke halaman Registrasi
+        binding.btnLogin.setOnClickListener { attemptLogin() }
+        binding.btnBiometric.setOnClickListener { showBiometricPrompt() }
         binding.tvDaftar.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
     }
 
-    /**
-     * Memeriksa Rule 1 (username = password) dan Rule 2 (SharedPreferences)
-     */
-    private fun checkLocalRules(usernameInput: String, passwordInput: String): Boolean {
-        val sp = getSharedPreferences("user_pref", MODE_PRIVATE)
-        val spUsername = sp.getString("username", "") ?: ""
-        val spPassword = sp.getString("password", "") ?: ""
-        val spEmail    = sp.getString("email", "") ?: ""
+    private fun attemptLogin() {
+        val usernameInput = binding.etUsername.text.toString().trim()
+        val passwordInput = binding.etPassword.text.toString().trim()
 
-        val rule1 = usernameInput == passwordInput
-        val rule2 = (usernameInput == spUsername || usernameInput == spEmail) && passwordInput == spPassword && spUsername.isNotEmpty()
-
-        if (rule1 || rule2) {
-            val userNama = sp.getString("nama", usernameInput)?.takeIf { it.isNotBlank() } ?: usernameInput
-            val userRole = when {
-                usernameInput.contains("admin", ignoreCase = true) -> "admin"
-                usernameInput.contains("lpk", ignoreCase = true) -> "lpk"
-                else -> "staf"
-            }
-            processSuccessfulLogin(userNama, usernameInput, userRole)
-            return true
+        if (usernameInput.isEmpty() || passwordInput.isEmpty()) {
+            Toast.makeText(this, "Email/Username dan kata sandi harus diisi!", Toast.LENGTH_SHORT).show()
+            return
         }
-        return false
+
+        val progressDialog = ProgressDialog(this).apply {
+            setMessage("Memverifikasi akun...")
+            setCancelable(false)
+            show()
+        }
+
+        // "admin" boleh dipakai sebagai singkatan dari "admin@..." (username = bagian depan email)
+        val emailFilter = if (usernameInput.contains("@"))
+            "email=eq.${enc(usernameInput)}"
+        else
+            "email=ilike.${enc(usernameInput)}%40*"
+
+        lifecycleScope.launch {
+            val result = SupabaseHelper.get("users?$emailFilter&password=eq.${enc(passwordInput)}&select=*&limit=1")
+            progressDialog.dismiss()
+
+            result.onFailure {
+                Toast.makeText(
+                    this@AuthActivity,
+                    "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }.onSuccess { users ->
+                if (users.length() == 0) {
+                    Toast.makeText(this@AuthActivity, "Login gagal! Email/Username atau password salah.", Toast.LENGTH_SHORT).show()
+                    return@onSuccess
+                }
+                val user = users.getJSONObject(0)
+                if (!user.optString("status", "aktif").equals("aktif", ignoreCase = true)) {
+                    Toast.makeText(
+                        this@AuthActivity,
+                        "Akun Anda belum aktif. Hubungi Admin Disnaker untuk aktivasi.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@onSuccess
+                }
+                processSuccessfulLogin(user, usernameInput)
+            }
+        }
     }
 
-    private fun processSuccessfulLogin(userNama: String, username: String, userRole: String) {
-        val sp = getSharedPreferences("user_pref", MODE_PRIVATE)
-        val editor = sp.edit()
-        editor.putBoolean("isLogin", true)
-        editor.putString("user_nama", userNama)
-        editor.putString("user_email", username)
-        editor.putString("user_role", userRole)
-        if (binding.cbRemember.isChecked) {
-            editor.putBoolean("remember_me", true)
-            editor.putString("saved_username", username)
-        } else {
-            editor.putBoolean("remember_me", false)
-            editor.remove("saved_username")
-        }
-        editor.apply()
+    private fun processSuccessfulLogin(user: JSONObject, usernameInput: String) {
+        val id = user.optInt("id")
+        val nama = user.optString("nama", usernameInput)
+        val role = user.optString("role", SessionManager.ROLE_STAF)
 
-        val roleLabel = when (userRole.lowercase()) {
-            "admin" -> "Admin Disnaker"
-            "lpk"   -> "Mitra LPK"
-            else    -> "Staf Disnaker"
+        session.saveLogin(id, nama, user.optString("email", usernameInput), role)
+
+        getSharedPreferences(SessionManager.PREF_NAME, MODE_PRIVATE).edit().apply {
+            if (binding.cbRemember.isChecked) {
+                putBoolean("remember_me", true)
+                putString("saved_username", usernameInput)
+            } else {
+                putBoolean("remember_me", false)
+                remove("saved_username")
+            }
+        }.apply()
+
+        // Catat waktu login terakhir & riwayat aktivitas
+        lifecycleScope.launch {
+            SupabaseHelper.patch("users?id=eq.$id", JSONObject().put("last_login", java.time.Instant.now().toString()))
         }
-        Toast.makeText(this, "Selamat datang, $userNama ($roleLabel)", Toast.LENGTH_SHORT).show()
+        AktivitasLogger.log(this, AktivitasLogger.LOGIN, "Autentikasi", "Login sebagai ${session.roleLabel}")
+
+        Toast.makeText(this, "Selamat datang, $nama (${session.roleLabel})", Toast.LENGTH_SHORT).show()
         startActivity(Intent(this, BaseActivity::class.java))
         finish()
     }
@@ -212,9 +165,9 @@ class AuthActivity : AppCompatActivity() {
 
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 super.onAuthenticationSucceeded(result)
-                getSharedPreferences("user_pref", MODE_PRIVATE)
-                    .edit().putBoolean("isLogin", true).apply()
-                Toast.makeText(this@AuthActivity, "✅ Login biometrik berhasil!", Toast.LENGTH_SHORT).show()
+                session.resumeSession()
+                AktivitasLogger.log(this@AuthActivity, AktivitasLogger.LOGIN, "Autentikasi", "Login biometrik")
+                Toast.makeText(this@AuthActivity, "Login biometrik berhasil!", Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this@AuthActivity, BaseActivity::class.java))
                 finish()
             }
@@ -232,14 +185,13 @@ class AuthActivity : AppCompatActivity() {
             }
         }
 
-        val biometricPrompt = BiometricPrompt(this, executor, biometricCallback)
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Login SIMANDAT Disnaker")
-            .setSubtitle("Gunakan sidik jari atau pengenalan wajah untuk masuk")
-            .setDescription("Letakkan jari Anda pada sensor untuk memverifikasi identitas.")
+            .setSubtitle("Masuk sebagai ${session.nama}")
+            .setDescription("Gunakan sidik jari, wajah, atau PIN perangkat untuk memverifikasi identitas.")
             .setAllowedAuthenticators(BIOMETRIC_STRONG or DEVICE_CREDENTIAL)
             .build()
 
-        biometricPrompt.authenticate(promptInfo)
+        BiometricPrompt(this, executor, biometricCallback).authenticate(promptInfo)
     }
 }

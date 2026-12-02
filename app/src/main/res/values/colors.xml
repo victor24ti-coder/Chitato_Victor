@@ -25,6 +25,10 @@
     <color name="badge_working_bg">#DCFCE7</color>
     <color name="badge_working_text">#15803D</color>
 
+    <!-- Rejected / Ditolak / Nonaktif -->
+    <color name="badge_rejected_bg">#FFE4E6</color>
+    <color name="badge_rejected_text">#9F1239</color>
+
     <!-- Text & Neutral Colors -->
     <color name="text_primary">#1E293B</color>
     <color name="text_secondary">#64748B</color>

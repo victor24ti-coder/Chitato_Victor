@@ -60,27 +60,33 @@ class VerificationActivity : AppCompatActivity() {
             val finalEmail = if (email.isNotBlank()) email else "$username@example.com"
 
             lifecycleScope.launch {
+                // Akun baru selalu role "staf" & status "nonaktif".
+                // Admin mengaktifkan / mengubah role-nya lewat halaman Manajemen Pengguna.
                 val userJson = JSONObject().apply {
                     put("nama", nama)
                     put("email", finalEmail)
                     put("password", password)
                     put("role", "staf")
-                    put("status", "aktif")
+                    put("status", "nonaktif")
                 }
 
                 val result = SupabaseHelper.post("users", userJson)
                 progressDialog.dismiss()
 
                 result.onSuccess {
-                    Toast.makeText(this@VerificationActivity, "Registrasi berhasil tersimpan di Supabase!", Toast.LENGTH_SHORT).show()
-                    val intent = Intent(this@VerificationActivity, RegistrasiSuksesActivity::class.java)
-                    startActivity(intent)
+                    Toast.makeText(
+                        this@VerificationActivity,
+                        "Registrasi terkirim! Akun aktif setelah disetujui Admin Disnaker.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    startActivity(Intent(this@VerificationActivity, RegistrasiSuksesActivity::class.java))
                     finish()
                 }.onFailure { err ->
-                    Toast.makeText(this@VerificationActivity, "Info Supabase: ${err.localizedMessage}", Toast.LENGTH_LONG).show()
-                    val intent = Intent(this@VerificationActivity, RegistrasiSuksesActivity::class.java)
-                    startActivity(intent)
-                    finish()
+                    val pesan = if (err.message?.contains("23505") == true || err.message?.contains("duplicate") == true)
+                        "Email $finalEmail sudah terdaftar. Gunakan email lain."
+                    else
+                        "Registrasi gagal: periksa koneksi internet lalu coba lagi."
+                    Toast.makeText(this@VerificationActivity, pesan, Toast.LENGTH_LONG).show()
                 }
             }
         }

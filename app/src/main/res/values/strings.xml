@@ -92,4 +92,5 @@
     <string name="subtitle_arsip">Pusat arsip berkas, SK pengesahan, dan histori kegiatan</string>
     <string name="arsip_tab_dokumen">Dokumen &amp; SK Dinas</string>
     <string name="arsip_tab_pelatihan">Riwayat Pelatihan</string>
+    <string name="scan_petunjuk">Arahkan kamera ke QR sertifikat</string>
 </resources>

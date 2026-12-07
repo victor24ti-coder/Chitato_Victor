@@ -18,6 +18,7 @@ data class Modul(
         const val PELATIHAN = "pelatihan"
         const val PEMAGANGAN = "pemagangan"
         const val SERTIFIKASI = "sertifikasi"
+        const val SCAN = "scan"
         const val JOBFAIR = "jobfair"
         const val TRACER = "tracer"
         const val LPK = "lpk"
@@ -36,6 +37,7 @@ data class Modul(
             PELATIHAN to Modul(PELATIHAN, "Pelatihan", R.drawable.ic_book, maroon),
             PEMAGANGAN to Modul(PEMAGANGAN, "Pemagangan", R.drawable.ic_briefcase, amber),
             SERTIFIKASI to Modul(SERTIFIKASI, "Sertifikasi", R.drawable.ic_cert, maroon),
+            SCAN to Modul(SCAN, "Scan Sertifikat", R.drawable.ic_qr_scan, amber),
             JOBFAIR to Modul(JOBFAIR, "Job Fair", R.drawable.ic_jobfair, amber),
             TRACER to Modul(TRACER, "Tracer Study", R.drawable.ic_tracer, maroon),
             LPK to Modul(LPK, "LPK", R.drawable.ic_lpk, amber),
@@ -52,14 +54,14 @@ data class Modul(
         fun untukRole(role: String): List<Modul> {
             val keys = when (role) {
                 SessionManager.ROLE_ADMIN -> listOf(
-                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, JOBFAIR, TRACER, LPK,
+                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, JOBFAIR, TRACER, LPK,
                     PERUSAHAAN, VERIFIKASI, PENGGUNA, STATISTIK, LAPORAN, RIWAYAT
                 )
                 SessionManager.ROLE_LPK -> listOf(
-                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, STATUS_SAYA, JOBFAIR, RIWAYAT
+                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, STATUS_SAYA, JOBFAIR, RIWAYAT
                 )
                 else -> listOf(
-                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, JOBFAIR, TRACER, LPK,
+                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, JOBFAIR, TRACER, LPK,
                     PERUSAHAAN, VERIFIKASI, STATISTIK, LAPORAN, RIWAYAT
                 )
             }

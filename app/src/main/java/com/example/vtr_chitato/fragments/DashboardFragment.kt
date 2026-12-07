@@ -18,6 +18,7 @@ import com.example.vtr_chitato.PemaganganActivity
 import com.example.vtr_chitato.PerusahaanMitraActivity
 import com.example.vtr_chitato.R
 import com.example.vtr_chitato.RiwayatAktivitasActivity
+import com.example.vtr_chitato.ScanSertifikatActivity
 import com.example.vtr_chitato.SertifikasiActivity
 import com.example.vtr_chitato.StatistikActivity
 import com.example.vtr_chitato.StatusDataSayaActivity
@@ -144,6 +145,7 @@ class DashboardFragment : Fragment() {
             Modul.PELATIHAN -> DaftarPelatihanActivity::class.java
             Modul.PEMAGANGAN -> PemaganganActivity::class.java
             Modul.SERTIFIKASI -> SertifikasiActivity::class.java
+            Modul.SCAN -> ScanSertifikatActivity::class.java
             Modul.LPK -> LpkActivity::class.java
             Modul.PERUSAHAAN -> PerusahaanMitraActivity::class.java
             Modul.VERIFIKASI -> VerifikasiDataActivity::class.java

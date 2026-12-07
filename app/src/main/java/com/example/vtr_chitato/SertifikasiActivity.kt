@@ -7,6 +7,7 @@ import com.example.vtr_chitato.network.SupabaseHelper
 import com.example.vtr_chitato.util.FormDialog
 import com.example.vtr_chitato.util.FormDialog.Field
 import com.example.vtr_chitato.util.Fmt
+import com.example.vtr_chitato.util.QrSertifikat
 import org.json.JSONObject
 
 /**
@@ -69,6 +70,9 @@ class SertifikasiActivity : BaseListActivity() {
                 )
             }
         )
+        if (QrSertifikat.sah(o.optString("status_verifikasi"), o.optString("hasil"))) {
+            options.add("Tampilkan QR" to { startActivity(QrSertifikatActivity.intent(this, row.id)) })
+        }
         options.addVerifyOptions("sertifikasi", o, row.title)
         if (canEdit(o)) options.add("Ubah data" to { showForm(o) })
         if (canDelete(o)) options.add("Hapus data" to {

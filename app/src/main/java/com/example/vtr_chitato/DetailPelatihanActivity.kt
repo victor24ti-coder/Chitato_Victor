@@ -25,6 +25,7 @@ import com.example.vtr_chitato.session.SessionManager
 import com.example.vtr_chitato.util.FormDialog
 import com.example.vtr_chitato.util.FormDialog.Field
 import com.example.vtr_chitato.util.Fmt
+import com.example.vtr_chitato.util.QrSertifikat
 import com.example.vtr_chitato.util.StatusBadge
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.async
@@ -54,14 +55,19 @@ class DetailPelatihanActivity : AppCompatActivity() {
     private val pesertaAdapter = CardRowAdapter { onPesertaClick(it) }
     private val sertifikatAdapter = CardRowAdapter { row ->
         val o = row.source
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Sertifikat ${row.title}")
             .setMessage(
                 "Skema: ${Fmt.str(o, "skema")}\nNomor: ${Fmt.str(o, "nomor_sertifikat")}\n" +
                     "Terbit: ${Fmt.tanggal(Fmt.str(o, "tanggal_terbit"))}\nHasil: ${StatusBadge.label(o.optString("hasil"))}"
             )
             .setPositiveButton("Tutup", null)
-            .show()
+        if (QrSertifikat.sah(o.optString("status_verifikasi"), o.optString("hasil"))) {
+            dialog.setNeutralButton("Tampilkan QR") { _, _ ->
+                startActivity(QrSertifikatActivity.intent(this, o.optInt("id")))
+            }
+        }
+        dialog.show()
     }
 
     private val statusPeserta = listOf("terdaftar", "lulus", "bekerja")

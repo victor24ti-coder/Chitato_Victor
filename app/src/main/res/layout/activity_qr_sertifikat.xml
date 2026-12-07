@@ -101,6 +101,27 @@
                 android:text="Pindai lewat menu Scan Sertifikat di SIMANDAT untuk memeriksa keasliannya."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBagikan"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:backgroundTint="@color/brand_primary"
+                android:text="Bagikan QR"
+                android:textColor="@color/white"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSimpan"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="Simpan Gambar"
+                android:textColor="@color/brand_primary"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/brand_primary" />
         </LinearLayout>
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

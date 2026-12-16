@@ -80,9 +80,24 @@ class DashboardViewModel : ViewModel() {
         val users = async { SupabaseHelper.get("users?select=role,status") }
         val menunggu = async { jumlahMenunggu() }
         val aktivitasHariIni = async { SupabaseHelper.count("aktivitas", "created_at=${sejakHariIni()}") }
+        val antrian = TABEL_PENGAJUAN.map { t ->
+            async { t to SupabaseHelper.get("$t?select=*&status_verifikasi=eq.menunggu&order=id.desc&limit=5").getOrNull().toList() }
+        }
 
         val semua = users.await().getOrNull().toList()
         val nonaktif = semua.count { it.optString("status") != "aktif" }
+        val tindakLanjut = antrian.flatMap { job ->
+            val (tabel, list) = job.await()
+            list.map { o ->
+                val judul = when (tabel) {
+                    "pelatihan" -> Fmt.str(o, "nama_pelatihan")
+                    "pemagangan" -> Fmt.str(o, "judul")
+                    else -> "Sertifikat ${Fmt.str(o, "nama_peserta")}"
+                }
+                TindakLanjut(judul, tabel.replaceFirstChar { it.uppercase() }, Fmt.str(o, "created_at"))
+            }
+        }.sortedByDescending { it.waktu }.take(5)
+
         fun jumlahRole(r: String) = semua.count { it.optString("role").equals(r, ignoreCase = true) }.toFloat()
 
         DashboardData(
@@ -102,44 +117,28 @@ class DashboardViewModel : ViewModel() {
             chartSubtitle = "Komposisi ${Fmt.angka(semua.size)} akun SIMANDAT",
             chartCenter = "${semua.size}\nAkun",
             pending = menunggu.await(),
-            akunMenunggu = nonaktif
+            akunMenunggu = nonaktif,
+            tindakLanjut = tindakLanjut
         )
     }
 
     private suspend fun loadStaf(userId: Int): DashboardData = coroutineScope {
-        val menunggu = async { jumlahMenunggu() }
         val inputHariIni = async {
             SupabaseHelper.count("aktivitas", "user_id=eq.$userId&aksi=eq.TAMBAH&created_at=${sejakHariIni()}")
         }
         val pelatihanAktif = async { SupabaseHelper.count("pelatihan", "status=eq.aktif&status_verifikasi=eq.disetujui") }
         val lowonganDibuka = async { SupabaseHelper.count("lowongan", "status=eq.dibuka") }
         val alumni = async { SupabaseHelper.get("alumni?select=status") }
-        val antrian = TABEL_PENGAJUAN.map { t ->
-            async { t to SupabaseHelper.get("$t?select=*&status_verifikasi=eq.menunggu&order=id.desc&limit=5").getOrNull().toList() }
-        }
-
         val alumniList = alumni.await().getOrNull().toList()
         val bekerja = alumniList.count { it.optString("status") == "bekerja" }
         val wirausaha = alumniList.count { it.optString("status") == "wirausaha" }
         val belum = alumniList.size - bekerja - wirausaha
         val serapan = if (alumniList.isEmpty()) 0 else (bekerja + wirausaha) * 100 / alumniList.size
 
-        val tindakLanjut = antrian.flatMap { job ->
-            val (tabel, list) = job.await()
-            list.map { o ->
-                val judul = when (tabel) {
-                    "pelatihan" -> Fmt.str(o, "nama_pelatihan")
-                    "pemagangan" -> Fmt.str(o, "judul")
-                    else -> "Sertifikat ${Fmt.str(o, "nama_peserta")}"
-                }
-                TindakLanjut(judul, tabel.replaceFirstChar { it.uppercase() }, Fmt.str(o, "created_at"))
-            }
-        }.sortedByDescending { it.waktu }.take(5)
-
         DashboardData(
             stats = listOf(
-                Stat(Fmt.angka(menunggu.await()), "Perlu Diverifikasi"),
                 Stat(Fmt.angka(inputHariIni.await()), "Input Saya Hari Ini"),
+                Stat(Fmt.angka(alumniList.size), "Alumni Terdata"),
                 Stat(Fmt.angka(pelatihanAktif.await()), "Pelatihan Aktif"),
                 Stat(Fmt.angka(lowonganDibuka.await()), "Lowongan Dibuka")
             ),
@@ -148,8 +147,7 @@ class DashboardViewModel : ViewModel() {
             chartTitle = "Statistik Tracer Study Alumni",
             chartSubtitle = "Status penyerapan ${Fmt.angka(alumniList.size)} alumni pelatihan",
             chartCenter = "$serapan%\nTerserap",
-            pending = menunggu.await(),
-            tindakLanjut = tindakLanjut
+            pending = 0
         )
     }
 

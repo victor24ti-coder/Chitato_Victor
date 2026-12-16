@@ -11,7 +11,7 @@ import org.json.JSONObject
 /**
  * PemaganganActivity — Kelola program pemagangan (CRUD Supabase tabel `pemagangan`).
  *  - Admin : tambah, ubah, hapus, verifikasi
- *  - Staf  : tambah, ubah, verifikasi
+ *  - Staf  : tambah, ubah
  *  - LPK   : ajukan program (status "menunggu"), ubah/tarik pengajuan sendiri
  */
 class PemaganganActivity : BaseListActivity() {

@@ -89,7 +89,7 @@ class ProfileFragment : Fragment() {
         else "Dinas Tenaga Kerja Provinsi Riau"
         binding.tvProfileAkses.text = when {
             session.isAdmin -> "• Dashboard monitoring & statistik\n• Manajemen pengguna & hak akses\n• Tambah, ubah, hapus semua data\n• Verifikasi data LPK & ekspor laporan"
-            session.isStaf -> "• Pencarian & filter data\n• Input dan edit data\n• Verifikasi data LPK\n• Ekspor laporan & riwayat aktivitas"
+            session.isStaf -> "• Pencarian & filter data\n• Input dan edit data\n• Ekspor laporan\n• Riwayat aktivitas"
             else -> "• Input data pelatihan, pemagangan, sertifikasi\n• Pantau status verifikasi data yang diinput"
         }
 

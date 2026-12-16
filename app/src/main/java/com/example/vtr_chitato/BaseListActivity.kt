@@ -151,7 +151,7 @@ abstract class BaseListActivity : AppCompatActivity() {
 
     // ── Helper untuk subclass ────────────────────────────────────────────────
 
-    /** Status verifikasi awal: data dari LPK harus diverifikasi Admin/Staf dulu */
+    /** Status verifikasi awal: data dari LPK harus diverifikasi Admin dulu */
     protected fun verifikasiAwal(): String = if (session.isLpk) "menunggu" else "disetujui"
 
     /** LPK hanya melihat data yang sudah disetujui + data miliknya sendiri */
@@ -169,9 +169,9 @@ abstract class BaseListActivity : AppCompatActivity() {
     /** Hak akses (RBAC): hanya Admin boleh hapus; LPK boleh menarik data miliknya yang belum disetujui */
     protected fun canDelete(o: JSONObject): Boolean = session.isAdmin || isOwnPending(o)
 
-    /** Admin & Staf memverifikasi data kiriman LPK yang berstatus "menunggu" */
+    /** Hanya Admin yang memverifikasi data kiriman LPK berstatus "menunggu" (SKPL UC11) */
     protected fun canVerify(o: JSONObject): Boolean =
-        session.isInternal && o.optString("status_verifikasi", "disetujui").equals("menunggu", ignoreCase = true)
+        session.isAdmin && o.optString("status_verifikasi", "disetujui").equals("menunggu", ignoreCase = true)
 
     /** Menambahkan aksi Setujui / Tolak ke daftar opsi jika user boleh memverifikasi */
     protected fun MutableList<Pair<String, () -> Unit>>.addVerifyOptions(table: String, o: JSONObject, nama: String) {

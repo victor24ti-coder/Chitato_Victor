@@ -13,7 +13,7 @@ import org.json.JSONObject
 /**
  * SertifikasiActivity — Data sertifikasi kompetensi peserta pelatihan
  * (CRUD Supabase tabel `sertifikasi`). LPK dapat menginput hasil uji kompetensi
- * pesertanya, lalu diverifikasi oleh Admin/Staf Disnaker.
+ * pesertanya, lalu diverifikasi oleh Admin Disnaker.
  */
 class SertifikasiActivity : BaseListActivity() {
 

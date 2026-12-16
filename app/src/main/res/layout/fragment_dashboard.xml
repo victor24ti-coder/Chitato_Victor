@@ -170,7 +170,7 @@
                         android:layout_weight="1" />
                 </LinearLayout>
 
-                <!-- ═══════ PERLU DITINDAKLANJUTI (khusus Staf) ═══════ -->
+                <!-- ═══════ PERLU DITINDAKLANJUTI (khusus Admin) ═══════ -->
                 <LinearLayout
                     android:id="@+id/panelTindakLanjut"
                     android:layout_width="match_parent"

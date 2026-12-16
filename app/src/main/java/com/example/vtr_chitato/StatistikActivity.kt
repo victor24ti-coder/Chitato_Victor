@@ -38,7 +38,8 @@ class StatistikActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val session = SessionManager(this)
-        if (!requireRole(this, session, setOf(SessionManager.ROLE_ADMIN, SessionManager.ROLE_STAF))) return
+        // SKPL F14/UC14: statistik & laporan penggunaan sistem khusus Admin
+        if (!requireRole(this, session, setOf(SessionManager.ROLE_ADMIN))) return
 
         binding = ActivityStatistikBinding.inflate(layoutInflater)
         setContentView(binding.root)

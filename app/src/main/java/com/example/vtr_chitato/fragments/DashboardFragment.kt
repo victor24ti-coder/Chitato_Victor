@@ -81,8 +81,13 @@ class DashboardFragment : Fragment() {
 
         binding.tvLihatSemua.setOnClickListener { bukaModul(Modul.RIWAYAT) }
         binding.tvVerifikasiSemua.setOnClickListener { bukaModul(Modul.VERIFIKASI) }
+        // Lonceng: Admin → antrean verifikasi, LPK → status datanya, Staf → riwayat aktivitasnya
         binding.bellContainer.setOnClickListener {
-            bukaModul(if (session.isLpk) Modul.STATUS_SAYA else Modul.VERIFIKASI)
+            bukaModul(when {
+                session.isAdmin -> Modul.VERIFIKASI
+                session.isLpk -> Modul.STATUS_SAYA
+                else -> Modul.RIWAYAT
+            })
         }
 
         viewModel.data.observe(viewLifecycleOwner) { data -> if (data != null) render(data) }
@@ -154,7 +159,7 @@ class DashboardFragment : Fragment() {
         card.tvStatValue.setTextColor(requireContext().getColor(if (primary) R.color.brand_primary else R.color.brand_secondary))
     }
 
-    /** Daftar data LPK yang menunggu verifikasi (Staf); ketuk untuk membuka halaman Verifikasi */
+    /** Daftar data LPK yang menunggu verifikasi (Admin); ketuk untuk membuka halaman Verifikasi */
     private fun renderTindakLanjut(list: List<DashboardViewModel.TindakLanjut>?) {
         binding.panelTindakLanjut.visibility = if (list == null) View.GONE else View.VISIBLE
         if (list == null) return

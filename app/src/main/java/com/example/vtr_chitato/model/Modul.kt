@@ -53,18 +53,21 @@ data class Modul(
         /** Menu modul sesuai role (Admin, Staf, LPK) */
         fun untukRole(role: String): List<Modul> {
             val keys = when (role) {
+                // Urutan 6 menu pertama mengikuti desain Figma (Pelatihan … LPK)
+                // Admin (SKPL UC12, UC14): + verifikasi data LPK, manajemen pengguna, statistik
                 SessionManager.ROLE_ADMIN -> listOf(
-                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, JOBFAIR, TRACER, LPK,
-                    PERUSAHAAN, VERIFIKASI, PENGGUNA, STATISTIK, LAPORAN, RIWAYAT
+                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, JOBFAIR, TRACER, LPK,
+                    VERIFIKASI, PENGGUNA, STATISTIK, PERUSAHAAN, LAPORAN, SCAN, RIWAYAT
                 )
                 // LPK (SKPL F11/UC11): input pelatihan, pemagangan, sertifikasi + status datanya.
                 // Job Fair & Tracer Study khusus pegawai Disnaker, jadi tidak ditampilkan.
                 SessionManager.ROLE_LPK -> listOf(
                     PELATIHAN, PEMAGANGAN, SERTIFIKASI, STATUS_SAYA, SCAN, RIWAYAT
                 )
+                // Staf (SKPL §3.1): pencarian, input & edit data, ekspor laporan, riwayat aktivitas
                 else -> listOf(
-                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, JOBFAIR, TRACER, LPK,
-                    PERUSAHAAN, VERIFIKASI, STATISTIK, LAPORAN, RIWAYAT
+                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, JOBFAIR, TRACER, LPK,
+                    PERUSAHAAN, LAPORAN, SCAN, RIWAYAT
                 )
             }
             return keys.map { semua.getValue(it).copy() }

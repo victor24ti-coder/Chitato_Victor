@@ -28,7 +28,7 @@ import org.json.JSONObject
 /**
  * BasePengajuanActivity — kerangka halaman bertab (TabLayout) untuk data yang
  * melalui proses verifikasi: Pelatihan, Pemagangan, dan Sertifikasi.
- * Dipakai oleh [VerifikasiDataActivity] (Admin/Staf) & [StatusDataSayaActivity] (LPK).
+ * Dipakai oleh [VerifikasiDataActivity] (Admin) & [StatusDataSayaActivity] (LPK).
  */
 abstract class BasePengajuanActivity : AppCompatActivity() {
 

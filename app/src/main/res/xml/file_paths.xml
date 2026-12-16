@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Folder yang boleh dibagikan lewat FileProvider (laporan Excel/PDF & gambar QR) -->
+<!-- Folder yang boleh dibagikan lewat FileProvider (laporan Excel/PDF, gambar QR & arsip PDF) -->
 <paths>
     <cache-path name="laporan" path="laporan/" />
     <cache-path name="qr" path="qr/" />
+    <cache-path name="dokumen" path="dokumen/" />
 </paths>

@@ -53,6 +53,65 @@ object SupabaseHelper {
         return get(query).getOrNull()?.length() ?: 0
     }
 
+    // ── Supabase Storage (file PDF arsip dokumen) ────────────────────────────
+
+    /** URL publik file di bucket publik, contoh: publicUrl("dokumen", "171_SK.pdf") */
+    fun publicUrl(bucket: String, path: String) = "$BASE_URL/storage/v1/object/public/$bucket/${encPath(path)}"
+
+    /** Upload file (gagal jika nama file sudah ada di bucket) */
+    suspend fun upload(bucket: String, path: String, bytes: ByteArray, contentType: String): Result<Unit> =
+        storage("POST", "$BASE_URL/storage/v1/object/$bucket/${encPath(path)}", bytes, contentType).map { }
+
+    suspend fun deleteFile(bucket: String, path: String): Result<Unit> =
+        storage("DELETE", "$BASE_URL/storage/v1/object/$bucket/${encPath(path)}").map { }
+
+    /** Unduh file publik ke [dest] */
+    suspend fun download(url: String, dest: java.io.File): Result<java.io.File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            try {
+                conn.connectTimeout = 10000
+                conn.readTimeout = 30000
+                if (conn.responseCode !in 200..299) error("Download Error ${conn.responseCode}")
+                dest.parentFile?.mkdirs()
+                conn.inputStream.use { input -> dest.outputStream().use { input.copyTo(it) } }
+                dest
+            } finally {
+                conn.disconnect()
+            }
+        }.onFailure { Log.w("Supabase", "Download $url gagal: ${it.message}") }
+    }
+
+    private fun encPath(path: String) = path.split("/").joinToString("/") { enc(it) }
+
+    private suspend fun storage(method: String, url: String, bytes: ByteArray? = null, contentType: String? = null): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = URL(url).openConnection() as HttpURLConnection
+                try {
+                    conn.requestMethod = method
+                    conn.setRequestProperty("apikey", API_KEY)
+                    conn.setRequestProperty("Authorization", "Bearer $API_KEY")
+                    conn.connectTimeout = 10000
+                    conn.readTimeout = 60000
+                    if (bytes != null) {
+                        conn.doOutput = true
+                        conn.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
+                        conn.setFixedLengthStreamingMode(bytes.size)
+                        conn.outputStream.use { it.write(bytes) }
+                    }
+                    val code = conn.responseCode
+                    if (code !in 200..299) {
+                        val err = conn.errorStream?.bufferedReader()?.use { it.readText() }
+                        error("Storage $method Error $code: $err")
+                    }
+                    conn.inputStream?.bufferedReader()?.use { it.readText() } ?: ""
+                } finally {
+                    conn.disconnect()
+                }
+            }.onFailure { Log.w("Supabase", "Storage $method $url gagal: ${it.message}") }
+        }
+
     private suspend fun request(method: String, endpoint: String, body: String? = null): Result<String> =
         withContext(Dispatchers.IO) {
             requestRaw(method, endpoint, body).onFailure {

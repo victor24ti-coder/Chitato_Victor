@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Label role di header Beranda -->
+<!-- Label role di header Beranda; warnanya diatur per role lewat backgroundTint -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#33FFFFFF" />
-    <corners android:radius="12dp" />
+    <solid android:color="#FFFFFF" />
+    <corners android:radius="10dp" />
 </shape>

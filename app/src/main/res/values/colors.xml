@@ -35,6 +35,12 @@
     <color name="text_primary">#1E293B</color>
     <color name="text_secondary">#64748B</color>
 
+    <!-- Beranda (Figma): pil role & garis kartu -->
+    <color name="pill_admin_bg">#9F1239</color>
+    <color name="pill_staf_bg">#FFE4E9</color>
+    <color name="pill_lpk_bg">#FEF3C7</color>
+    <color name="border_card">#F1E8EA</color>
+
     <color name="border_light">#E2E8F0</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

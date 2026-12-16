@@ -1,327 +1,354 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Beranda SIMANDAT sesuai desain Figma "Beranda — Arsip Disnaker":
+     header krem (avatar, sapaan, pil role, lonceng) → 4 kartu statistik → Modul Layanan
+     → Aktivitas Terbaru. Bagian khusus Admin: Monitoring Data & Perlu Ditindaklanjuti. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_canvas">
+    android:background="@color/surface_canvas"
+    android:fillViewport="true">
 
-    <!-- Toolbar -->
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbarDashboard"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/brand_primary"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:titleTextColor="@color/white" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="16dp">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbarDashboard">
+        <!-- ═══════ HEADER: avatar, "Halo, Nama", pil role, lonceng ═══════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgAvatar"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:contentDescription="Foto profil"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_avatar_rina"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Simandat.Circle" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvGreeting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/greeting_name"
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvUserRole"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_role_pill"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="2dp"
+                    android:text="@string/user_role"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/bellContainer"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_bell_box"
+                android:contentDescription="Notifikasi"
+                android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                <ImageView
+                    android:id="@+id/imgBell"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_bell"
+                    app:tint="@color/brand_primary" />
+
+                <TextView
+                    android:id="@+id/tvBellBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="16dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/bg_badge_running"
+                    android:backgroundTint="@color/brand_secondary"
+                    android:gravity="center"
+                    android:minWidth="16dp"
+                    android:paddingHorizontal="3dp"
+                    android:textColor="@color/white"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- ═══════ 4 KARTU STATISTIK 2x2 (kartu ke-4 menonjol) ═══════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <include
+                android:id="@+id/stat1"
+                layout="@layout/view_stat_card_beranda"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/stat2"
+                layout="@layout/view_stat_card_beranda"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
-            <!-- ═══════ HEADER SECTION — Gradient Background ═══════ -->
+            <include
+                android:id="@+id/stat3"
+                layout="@layout/view_stat_card_beranda"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/stat4"
+                layout="@layout/view_stat_card_beranda"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- ═══════ MONITORING DATA (khusus Admin, SKPL §3.1) ═══════ -->
+        <LinearLayout
+            android:id="@+id/panelMonitoring"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/TextAppearance.Simandat.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Monitoring Data" />
+
             <LinearLayout
-                android:id="@+id/headerDashboard"
+                android:id="@+id/llMonitoring"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_header_gradient"
-                android:gravity="center_vertical"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_stat_card"
+                android:divider="@drawable/divider_vertical"
                 android:orientation="horizontal"
-                android:padding="20dp">
+                android:showDividers="middle" />
+        </LinearLayout>
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/imgAvatar"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:contentDescription="Foto profil"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_avatar_rina"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Simandat.Circle" />
+        <!-- ═══════ MODUL LAYANAN (GridView, berbeda per role) ═══════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-                <LinearLayout
+            <TextView
+                style="@style/TextAppearance.Simandat.Section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/section_modul_layanan" />
+
+            <TextView
+                android:id="@+id/tvModulSemua"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:fontFamily="sans-serif-medium"
+                android:padding="4dp"
+                android:text="@string/action_lihat_semua"
+                android:textColor="@color/brand_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.example.vtr_chitato.widget.ExpandedGridView
+            android:id="@+id/gvModul"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:horizontalSpacing="8dp"
+            android:listSelector="@android:color/transparent"
+            android:numColumns="3"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="8dp" />
+
+        <!-- ═══════ PERLU DITINDAKLANJUTI (khusus Admin: data LPK menunggu verifikasi) ═══════ -->
+        <LinearLayout
+            android:id="@+id/panelTindakLanjut"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextAppearance.Simandat.Section"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:text="Perlu Ditindaklanjuti" />
 
-                    <TextView
-                        android:id="@+id/tvGreeting"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/greeting_name"
-                        android:textColor="#FFFFFF"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvUserRole"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:background="@drawable/bg_role_pill"
-                        android:fontFamily="sans-serif-medium"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="2dp"
-                        android:text="@string/user_role"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvRoleTugas"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="#CCffffff"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <FrameLayout
-                    android:id="@+id/bellContainer"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless">
-
-                    <ImageView
-                        android:id="@+id/imgBell"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="Notifikasi"
-                        android:src="@drawable/ic_bell"
-                        app:tint="#CCffffff" />
-
-                    <TextView
-                        android:id="@+id/tvBellBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="18dp"
-                        android:layout_gravity="top|end"
-                        android:background="@drawable/bg_badge_running"
-                        android:backgroundTint="@color/brand_secondary"
-                        android:gravity="center"
-                        android:minWidth="18dp"
-                        android:paddingHorizontal="4dp"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-                </FrameLayout>
+                <TextView
+                    android:id="@+id/tvVerifikasiSemua"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:fontFamily="sans-serif-medium"
+                    android:padding="4dp"
+                    android:text="Verifikasi"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- ═══════ STATS GRID 2x2 (angka dari Supabase, sesuai role) ═══════ -->
             <LinearLayout
+                android:id="@+id/llTindakLanjut"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_stat_card"
+                android:divider="@drawable/divider_list"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:showDividers="middle" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:orientation="horizontal">
-
-                    <include
-                        android:id="@+id/stat1"
-                        layout="@layout/view_stat_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1" />
-
-                    <include
-                        android:id="@+id/stat2"
-                        layout="@layout/view_stat_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include
-                        android:id="@+id/stat3"
-                        layout="@layout/view_stat_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1" />
-
-                    <include
-                        android:id="@+id/stat4"
-                        layout="@layout/view_stat_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-
-                <!-- ═══════ PERLU DITINDAKLANJUTI (khusus Admin) ═══════ -->
-                <LinearLayout
-                    android:id="@+id/panelTindakLanjut"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            style="@style/TextAppearance.Simandat.Section"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Perlu Ditindaklanjuti" />
-
-                        <TextView
-                            android:id="@+id/tvVerifikasiSemua"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:padding="4dp"
-                            android:text="Verifikasi"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/llTindakLanjut"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:orientation="vertical" />
-
-                    <TextView
-                        android:id="@+id/tvTindakLanjutKosong"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_rounded_card"
-                        android:gravity="center"
-                        android:padding="16dp"
-                        android:text="Tidak ada data yang perlu diverifikasi."
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <!-- ═══════ MODUL LAYANAN (GridView, berbeda per role) ═══════ -->
-                <TextView
-                    style="@style/TextAppearance.Simandat.Section"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="@string/section_modul_layanan" />
-
-                <com.example.vtr_chitato.widget.ExpandedGridView
-                    android:id="@+id/gvModul"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:horizontalSpacing="8dp"
-                    android:listSelector="@android:color/transparent"
-                    android:numColumns="3"
-                    android:stretchMode="columnWidth"
-                    android:verticalSpacing="8dp" />
-
-                <!-- ═══════ AKTIVITAS TERBARU (tabel aktivitas) ═══════ -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/TextAppearance.Simandat.Section"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/section_aktivitas_terbaru" />
-
-                    <TextView
-                        android:id="@+id/tvLihatSemua"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:padding="4dp"
-                        android:text="@string/action_lihat_semua"
-                        android:textColor="@color/brand_primary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/llAktivitas"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical" />
-
-                <TextView
-                    android:id="@+id/tvAktivitasKosong"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_rounded_card"
-                    android:gravity="center"
-                    android:padding="16dp"
-                    android:text="Memuat aktivitas..."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <!-- ═══════ PIE CHART (Tracer Study / Status data LPK) ═══════ -->
-                <TextView
-                    android:id="@+id/tvChartTitle"
-                    style="@style/TextAppearance.Simandat.Section"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="Statistik Tracer Study Alumni" />
-
-                <TextView
-                    android:id="@+id/tvChartSubtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Memuat data..."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="@drawable/bg_rounded_card"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <com.github.mikephil.charting.charts.PieChart
-                        android:id="@+id/chartTracerStudy"
-                        android:layout_width="match_parent"
-                        android:layout_height="260dp"
-                        android:contentDescription="Grafik pie chart" />
-                </LinearLayout>
-
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tvTindakLanjutKosong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_stat_card"
+                android:gravity="center"
+                android:padding="16dp"
+                android:text="Tidak ada data yang perlu diverifikasi."
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:visibility="gone" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- ═══════ AKTIVITAS TERBARU (satu kartu berisi beberapa baris) ═══════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/TextAppearance.Simandat.Section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/section_aktivitas_terbaru" />
+
+            <TextView
+                android:id="@+id/tvLihatSemua"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:fontFamily="sans-serif-medium"
+                android:padding="4dp"
+                android:text="@string/action_lihat_semua"
+                android:textColor="@color/brand_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/llAktivitas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_stat_card"
+            android:divider="@drawable/divider_list"
+            android:orientation="vertical"
+            android:showDividers="middle">
+
+            <TextView
+                android:id="@+id/tvAktivitasKosong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="16dp"
+                android:text="Memuat aktivitas..."
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- ═══════ PIE CHART (Admin: pengguna per role · Staf: tracer study · LPK: status data) ═══════ -->
+        <TextView
+            android:id="@+id/tvChartTitle"
+            style="@style/TextAppearance.Simandat.Section"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Statistik Tracer Study Alumni" />
+
+        <TextView
+            android:id="@+id/tvChartSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Memuat data..."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_stat_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.github.mikephil.charting.charts.PieChart
+                android:id="@+id/chartTracerStudy"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:contentDescription="Grafik pie chart" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

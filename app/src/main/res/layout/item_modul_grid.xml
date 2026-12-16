@@ -1,34 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Satu kotak menu modul pada GridView Dashboard -->
+<!-- Satu menu modul pada GridView Beranda (Figma): chip putih, ikon di kotak merah muda + label -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="90dp">
+    android:layout_height="48dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_module_card"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="6dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
 
-        <ImageView
-            android:id="@+id/ivModul"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:contentDescription="Ikon modul"
-            android:src="@drawable/ic_book"
-            app:tint="@color/brand_primary" />
+        <FrameLayout
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_icon_tile">
+
+            <ImageView
+                android:id="@+id/ivModul"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_book"
+                app:tint="@color/brand_primary" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvModul"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:maxLines="2"
+            android:maxLines="1"
             android:text="Modul"
             android:textColor="@color/text_primary"
             android:textSize="12sp" />
@@ -38,14 +46,14 @@
     <TextView
         android:id="@+id/tvBadge"
         android:layout_width="wrap_content"
-        android:layout_height="20dp"
+        android:layout_height="18dp"
         android:layout_gravity="top|end"
-        android:layout_margin="6dp"
+        android:layout_marginTop="-4dp"
         android:background="@drawable/bg_badge_rejected"
-        android:backgroundTint="@color/brand_primary"
+        android:backgroundTint="@color/brand_secondary"
         android:gravity="center"
-        android:minWidth="20dp"
-        android:paddingHorizontal="5dp"
+        android:minWidth="18dp"
+        android:paddingHorizontal="4dp"
         android:textColor="@color/white"
         android:textSize="10sp"
         android:textStyle="bold"

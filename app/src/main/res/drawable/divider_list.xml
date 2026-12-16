@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Garis pemisah antar baris di dalam kartu daftar (Aktivitas Terbaru) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetLeft="62dp" android:insetRight="14dp">
+    <shape android:shape="rectangle">
+        <size android:height="1dp" />
+        <solid android:color="#F1E8EA" />
+    </shape>
+</inset>

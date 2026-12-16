@@ -39,6 +39,7 @@
     <string name="section_modul_layanan">Modul Layanan</string>
     <string name="action_logout">Logout</string>
     <string name="action_lihat_semua">Lihat Semua</string>
+    <string name="action_lebih_sedikit">Lebih sedikit</string>
     <string name="section_aktivitas_terbaru">Aktivitas Terbaru</string>
 
 

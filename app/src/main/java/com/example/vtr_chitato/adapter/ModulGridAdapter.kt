@@ -11,7 +11,9 @@ import com.example.vtr_chitato.R
 import com.example.vtr_chitato.model.Modul
 
 /**
- * ModulGridAdapter — adapter GridView untuk menu "Modul Layanan" di Dashboard.
+ * ModulGridAdapter — adapter GridView untuk menu "Modul Layanan" di Beranda.
+ * Seperti desain Figma, awalnya hanya [JUMLAH_RINGKAS] menu yang tampil;
+ * "Lihat semua" mengubah [expanded] agar seluruh menu ditampilkan.
  * Memakai pola ViewHolder agar view yang sudah ada dipakai ulang.
  */
 class ModulGridAdapter(
@@ -25,7 +27,16 @@ class ModulGridAdapter(
         val badge: TextView = view.findViewById(R.id.tvBadge)
     }
 
-    override fun getCount() = items.size
+    var expanded = false
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    /** true jika ada menu yang tersembunyi (tombol "Lihat semua" perlu ditampilkan) */
+    val bisaDiperluas: Boolean get() = items.size > JUMLAH_RINGKAS
+
+    override fun getCount() = if (expanded) items.size else minOf(items.size, JUMLAH_RINGKAS)
     override fun getItem(position: Int): Modul = items[position]
     override fun getItemId(position: Int) = position.toLong()
 
@@ -35,7 +46,6 @@ class ModulGridAdapter(
         val h = view.tag as Holder
         val m = items[position]
         h.icon.setImageResource(m.iconRes)
-        h.icon.setColorFilter(context.getColor(m.tintRes))
         h.label.text = m.label
         h.badge.visibility = if (m.badge > 0) View.VISIBLE else View.GONE
         h.badge.text = if (m.badge > 99) "99+" else m.badge.toString()
@@ -46,5 +56,9 @@ class ModulGridAdapter(
     fun setBadge(key: String, count: Int) {
         items.firstOrNull { it.key == key }?.badge = count
         notifyDataSetChanged()
+    }
+
+    companion object {
+        const val JUMLAH_RINGKAS = 6
     }
 }

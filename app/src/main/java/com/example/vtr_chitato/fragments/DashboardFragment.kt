@@ -10,11 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import com.example.vtr_chitato.BaseActivity
 import com.example.vtr_chitato.DaftarPelatihanActivity
 import com.example.vtr_chitato.LaporanActivity
 import com.example.vtr_chitato.LpkActivity
 import com.example.vtr_chitato.ManajemenPenggunaActivity
+import com.example.vtr_chitato.ModulActivity
 import com.example.vtr_chitato.PemaganganActivity
 import com.example.vtr_chitato.PerusahaanMitraActivity
 import com.example.vtr_chitato.R
@@ -209,9 +209,9 @@ class DashboardFragment : Fragment() {
         }
         when {
             target != null -> startActivity(Intent(requireContext(), target))
-            // Job Fair & Tracer ada di bottom navigation → pindah tab
-            key == Modul.JOBFAIR -> (activity as? BaseActivity)?.binding?.bottomNavView?.selectedItemId = R.id.nav_jobfair
-            key == Modul.TRACER -> (activity as? BaseActivity)?.binding?.bottomNavView?.selectedItemId = R.id.nav_tracer
+            // Job Fair & Tracer berupa Fragment → dibuka lewat ModulActivity
+            key == Modul.JOBFAIR -> ModulActivity.open(requireContext(), ModulActivity.MODUL_JOBFAIR)
+            key == Modul.TRACER -> ModulActivity.open(requireContext(), ModulActivity.MODUL_TRACER)
         }
     }
 

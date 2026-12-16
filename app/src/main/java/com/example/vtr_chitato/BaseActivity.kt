@@ -9,12 +9,12 @@ import androidx.fragment.app.Fragment
 import com.example.vtr_chitato.databinding.ActivityBaseBinding
 import com.example.vtr_chitato.fragments.ArsipFragment
 import com.example.vtr_chitato.fragments.DashboardFragment
-import com.example.vtr_chitato.fragments.JobFairFragment
 import com.example.vtr_chitato.fragments.ProfileFragment
-import com.example.vtr_chitato.fragments.TracerFragment
 
 /**
  * BaseActivity — wadah utama setelah login: BottomNavigationView + Fragment.
+ * Menu bawah sesuai desain Figma: Beranda · Pelatihan · Arsip · Profil.
+ * Tab Pelatihan membuka [DaftarPelatihanActivity] (halaman daftar dengan filter bottom sheet).
  * Bisa dibuka langsung ke tab tertentu lewat extra [EXTRA_TAB] (id menu).
  */
 class BaseActivity : AppCompatActivity() {
@@ -36,8 +36,11 @@ class BaseActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_dashboard -> { replaceFragment(DashboardFragment()); true }
                 R.id.nav_arsip    -> { replaceFragment(ArsipFragment());    true }
-                R.id.nav_jobfair  -> { replaceFragment(JobFairFragment());  true }
-                R.id.nav_tracer   -> { replaceFragment(TracerFragment());   true }
+                R.id.nav_pelatihan -> {
+                    // Halaman Pelatihan berupa Activity; tab aktif tetap tab sebelumnya
+                    startActivity(Intent(this, DaftarPelatihanActivity::class.java))
+                    false
+                }
                 R.id.nav_profile  -> { replaceFragment(ProfileFragment());  true }
                 else -> false
             }

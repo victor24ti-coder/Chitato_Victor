@@ -91,6 +91,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ModulActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".OnBoardingActivity"
             android:exported="false" />
 

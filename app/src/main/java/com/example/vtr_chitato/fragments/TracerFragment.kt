@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.vtr_chitato.BaseActivity
 import com.example.vtr_chitato.R
 import com.example.vtr_chitato.adapter.CardRowAdapter
 import com.example.vtr_chitato.databinding.FragmentTracerBinding
@@ -56,7 +57,8 @@ class TracerFragment : Fragment() {
         (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbarTracer)
         (requireActivity() as AppCompatActivity).supportActionBar?.apply {
             title = getString(R.string.module_tracer)
-            setDisplayHomeAsUpEnabled(false)
+            // Dibuka dari Modul Layanan (ModulActivity) → tampilkan tombol kembali
+            setDisplayHomeAsUpEnabled(requireActivity() !is BaseActivity)
         }
 
         binding.rvAlumni.layoutManager = LinearLayoutManager(requireContext())

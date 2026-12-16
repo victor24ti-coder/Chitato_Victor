@@ -9,6 +9,7 @@ android {
         }
     }
 
+
     defaultConfig {
         applicationId = "com.example.vtr_chitato"
         minSdk = 27

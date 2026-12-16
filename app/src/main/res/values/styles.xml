@@ -23,6 +23,12 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <!-- Bentuk bulat untuk foto profil (ShapeableImageView) -->
+    <style name="ShapeAppearance.Simandat.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- Judul seksi -->
     <style name="TextAppearance.Simandat.Section" parent="">
         <item name="android:fontFamily">sans-serif-medium</item>

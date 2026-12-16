@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.example.vtr_chitato.BaseActivity
 import com.example.vtr_chitato.DaftarPelatihanActivity
 import com.example.vtr_chitato.LaporanActivity
@@ -30,8 +31,10 @@ import com.example.vtr_chitato.model.Modul
 import com.example.vtr_chitato.session.SessionManager
 import com.example.vtr_chitato.util.ChartStyle
 import com.example.vtr_chitato.util.Fmt
+import com.example.vtr_chitato.util.FotoProfil
 import com.example.vtr_chitato.util.StatusBadge
 import com.example.vtr_chitato.viewmodel.DashboardViewModel
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
@@ -88,6 +91,20 @@ class DashboardFragment : Fragment() {
         super.onResume()
         // Refresh setiap kembali ke beranda agar angka selalu terbaru
         viewModel.load(session.userId, session.isInternal, session.isAdmin, force = true)
+        tampilkanFoto()
+    }
+
+    /** Foto profil pengguna di header (gambar bawaan jika belum ada foto) */
+    private fun tampilkanFoto() {
+        val path = session.fotoPath
+        if (path == null) {
+            binding.imgAvatar.setImageResource(R.drawable.ic_avatar_rina)
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val foto = FotoProfil.muat(requireContext().applicationContext, path)
+            if (foto != null) _binding?.imgAvatar?.setImageBitmap(foto)
+        }
     }
 
     private fun render(data: DashboardViewModel.DashboardData) {

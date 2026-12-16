@@ -37,12 +37,14 @@
                 android:orientation="horizontal"
                 android:padding="20dp">
 
-                <ImageView
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imgAvatar"
                     android:layout_width="52dp"
                     android:layout_height="52dp"
-                    android:contentDescription="Avatar"
-                    android:src="@drawable/ic_avatar_rina" />
+                    android:contentDescription="Foto profil"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_avatar_rina"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Simandat.Circle" />
 
                 <LinearLayout
                     android:layout_width="0dp"

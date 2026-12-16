@@ -10,9 +10,6 @@ import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -35,6 +32,7 @@ import com.example.vtr_chitato.util.ChipHelper
 import com.example.vtr_chitato.util.FormDialog
 import com.example.vtr_chitato.util.FormDialog.Field
 import com.example.vtr_chitato.util.Fmt
+import com.example.vtr_chitato.util.ProsesDialog
 import com.example.vtr_chitato.viewmodel.DataListViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -352,24 +350,7 @@ class ArsipFragment : Fragment() {
         }
     }
 
-    private fun prosesDialog(pesan: String): AlertDialog {
-        val ctx = requireContext()
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val isi = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(pad, pad, pad, pad)
-            addView(ProgressBar(ctx).apply {
-                indeterminateTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brand_primary))
-            })
-            addView(TextView(ctx).apply {
-                text = pesan
-                setPadding(pad, 0, 0, 0)
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        }
-        return AlertDialog.Builder(ctx).setView(isi).setCancelable(false).show()
-    }
+    private fun prosesDialog(pesan: String) = ProsesDialog.show(requireContext(), pesan)
 
     private fun toast(pesan: String) {
         context?.let { Toast.makeText(it, pesan, Toast.LENGTH_SHORT).show() }

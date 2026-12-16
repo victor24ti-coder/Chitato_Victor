@@ -137,6 +137,7 @@ class AuthActivity : AppCompatActivity() {
         val role = user.optString("role", SessionManager.ROLE_STAF)
 
         session.saveLogin(id, nama, user.optString("email", usernameInput), role)
+        session.setFoto(if (user.isNull("foto_path")) null else user.optString("foto_path"))
 
         getSharedPreferences(SessionManager.PREF_NAME, MODE_PRIVATE).edit().apply {
             if (binding.cbRemember.isChecked) {

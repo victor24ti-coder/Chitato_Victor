@@ -21,6 +21,13 @@ class SessionManager(context: Context) {
     val email: String get() = sp.getString(KEY_EMAIL, "") ?: ""
     val role: String get() = (sp.getString(KEY_ROLE, ROLE_STAF) ?: ROLE_STAF).lowercase()
 
+    /** Lokasi foto profil di Supabase Storage (bucket `avatar`); null = belum ada foto */
+    val fotoPath: String? get() = sp.getString(KEY_FOTO, null)
+
+    fun setFoto(path: String?) {
+        sp.edit().putString(KEY_FOTO, path?.takeIf { it.isNotBlank() && it != "null" }).apply()
+    }
+
     val isAdmin: Boolean get() = role == ROLE_ADMIN
     val isStaf: Boolean get() = role == ROLE_STAF
     val isLpk: Boolean get() = role == ROLE_LPK
@@ -67,6 +74,7 @@ class SessionManager(context: Context) {
         private const val KEY_NAMA = "user_nama"
         private const val KEY_EMAIL = "user_email"
         private const val KEY_ROLE = "user_role"
+        private const val KEY_FOTO = "user_foto"
 
         const val ROLE_ADMIN = "admin"
         const val ROLE_STAF = "staf"

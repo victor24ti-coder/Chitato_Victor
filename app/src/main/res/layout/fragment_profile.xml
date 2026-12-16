@@ -29,19 +29,46 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Avatar inisial -->
-            <TextView
-                android:id="@+id/tvAvatar"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+            <!-- Foto profil: inisial jika belum ada foto, ketuk untuk mengubah -->
+            <FrameLayout
+                android:id="@+id/avatarContainer"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_stat_card_primary"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:text="RW"
-                android:textColor="@color/brand_primary"
-                android:textSize="34sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:contentDescription="Ubah foto profil"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/tvAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:text="RW"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="34sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Foto profil"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Simandat.Circle" />
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/bg_badge_kamera"
+                    android:contentDescription="@null"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_camera" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tvProfileName"

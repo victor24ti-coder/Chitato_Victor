@@ -1,5 +1,6 @@
 package com.example.vtr_chitato.network
 
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -54,6 +55,14 @@ object SupabaseHelper {
 
     private suspend fun request(method: String, endpoint: String, body: String? = null): Result<String> =
         withContext(Dispatchers.IO) {
+            requestRaw(method, endpoint, body).onFailure {
+                // Catat penyebab asli di Logcat (tag "Supabase"); pesan di layar dibuat umum
+                Log.w("Supabase", "$method $endpoint gagal: ${it.javaClass.simpleName}: ${it.message}")
+            }
+        }
+
+    private fun requestRaw(method: String, endpoint: String, body: String?): Result<String> =
+        run {
             var conn: HttpURLConnection? = null
             try {
                 conn = (URL("$BASE_URL/rest/v1/$endpoint").openConnection() as HttpURLConnection).apply {

@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import com.example.vtr_chitato.DaftarPelatihanActivity
+import com.example.vtr_chitato.BaseActivity
 import com.example.vtr_chitato.LaporanActivity
 import com.example.vtr_chitato.LpkActivity
 import com.example.vtr_chitato.ManajemenPenggunaActivity
@@ -263,7 +263,6 @@ class DashboardFragment : Fragment() {
     /** Navigasi dari menu modul ke halaman terkait */
     private fun bukaModul(key: String) {
         val target: Class<*>? = when (key) {
-            Modul.PELATIHAN -> DaftarPelatihanActivity::class.java
             Modul.PEMAGANGAN -> PemaganganActivity::class.java
             Modul.SERTIFIKASI -> SertifikasiActivity::class.java
             Modul.SCAN -> ScanSertifikatActivity::class.java
@@ -279,6 +278,8 @@ class DashboardFragment : Fragment() {
         }
         when {
             target != null -> startActivity(Intent(requireContext(), target))
+            // Pelatihan ada di bottom nav → pindah ke tab Pelatihan
+            key == Modul.PELATIHAN -> (activity as? BaseActivity)?.binding?.bottomNavView?.selectedItemId = R.id.nav_pelatihan
             // Job Fair & Tracer berupa Fragment → dibuka lewat ModulActivity
             key == Modul.JOBFAIR -> ModulActivity.open(requireContext(), ModulActivity.MODUL_JOBFAIR)
             key == Modul.TRACER -> ModulActivity.open(requireContext(), ModulActivity.MODUL_TRACER)

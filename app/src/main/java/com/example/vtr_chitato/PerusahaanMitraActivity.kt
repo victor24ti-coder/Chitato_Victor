@@ -5,6 +5,7 @@ import android.net.Uri
 import com.example.vtr_chitato.model.CardRow
 import com.example.vtr_chitato.network.AktivitasLogger
 import com.example.vtr_chitato.network.SupabaseHelper
+import com.example.vtr_chitato.session.SessionManager
 import com.example.vtr_chitato.util.FormDialog
 import com.example.vtr_chitato.util.FormDialog.Field
 import com.example.vtr_chitato.util.Fmt
@@ -12,7 +13,7 @@ import org.json.JSONObject
 
 /**
  * PerusahaanMitraActivity — Data perusahaan mitra (tempat pemagangan & penempatan kerja).
- * CRUD Supabase tabel `perusahaan`. Admin & Staf mengelola; LPK hanya melihat.
+ * CRUD Supabase tabel `perusahaan`. Hanya Admin & Staf (UC07); Admin juga boleh menghapus.
  */
 class PerusahaanMitraActivity : BaseListActivity() {
 
@@ -20,6 +21,7 @@ class PerusahaanMitraActivity : BaseListActivity() {
     override val pageSubtitle = "Mitra pemagangan & penempatan tenaga kerja"
     override val searchHint = "Cari nama perusahaan atau bidang usaha"
     override val modul = "Perusahaan Mitra"
+    override val allowedRoles = setOf(SessionManager.ROLE_ADMIN, SessionManager.ROLE_STAF) // SKPL UC07
 
     override val filterOptions = listOf(
         "Semua" to null,

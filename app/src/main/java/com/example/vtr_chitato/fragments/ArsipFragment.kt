@@ -45,7 +45,8 @@ import java.time.LocalDate
  * ArsipFragment — Arsip & Dokumen Disnaker (ListView).
  *
  * Tab "Dokumen & SK Dinas": dokumen PDF di Supabase (tabel `dokumen` + Storage bucket `dokumen`).
- *  - Semua role : cari, filter kategori, buka & bagikan PDF
+ *  - Admin/Staf : cari, filter kategori, buka & bagikan PDF
+ *  - LPK        : tidak melihat dokumen internal Disnaker (SKPL NF12), hanya tab Riwayat Pelatihan
  *  - Admin/Staf : upload PDF baru, ubah data, ganti file
  *  - Admin      : hapus dokumen
  * Tab "Riwayat Pelatihan": pelatihan berstatus selesai (CustomAdapter PelatihanAdapter).
@@ -108,6 +109,14 @@ class ArsipFragment : Fragment() {
         }
 
         viewModel.state.observe(viewLifecycleOwner) { if (isDokumenTabActive) renderDokumen(it) }
+        if (session.isLpk) {
+            // Dokumen & SK Dinas bersifat internal → LPK langsung ke Riwayat Pelatihan
+            binding.btnTabDokumen.visibility = View.GONE
+            isDokumenTabActive = false
+            updateTabUI()
+            loadRiwayatPelatihan()
+            return
+        }
         tampilkanTabDokumen()
         viewModel.load(ENDPOINT)
     }

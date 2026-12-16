@@ -57,8 +57,10 @@ data class Modul(
                     PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, JOBFAIR, TRACER, LPK,
                     PERUSAHAAN, VERIFIKASI, PENGGUNA, STATISTIK, LAPORAN, RIWAYAT
                 )
+                // LPK (SKPL F11/UC11): input pelatihan, pemagangan, sertifikasi + status datanya.
+                // Job Fair & Tracer Study khusus pegawai Disnaker, jadi tidak ditampilkan.
                 SessionManager.ROLE_LPK -> listOf(
-                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, STATUS_SAYA, JOBFAIR, RIWAYAT
+                    PELATIHAN, PEMAGANGAN, SERTIFIKASI, STATUS_SAYA, SCAN, RIWAYAT
                 )
                 else -> listOf(
                     PELATIHAN, PEMAGANGAN, SERTIFIKASI, SCAN, JOBFAIR, TRACER, LPK,

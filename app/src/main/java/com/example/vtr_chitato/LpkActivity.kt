@@ -5,6 +5,7 @@ import android.net.Uri
 import com.example.vtr_chitato.model.CardRow
 import com.example.vtr_chitato.network.AktivitasLogger
 import com.example.vtr_chitato.network.SupabaseHelper
+import com.example.vtr_chitato.session.SessionManager
 import com.example.vtr_chitato.util.FormDialog
 import com.example.vtr_chitato.util.FormDialog.Field
 import com.example.vtr_chitato.util.Fmt
@@ -14,7 +15,6 @@ import org.json.JSONObject
  * LpkActivity — Data Lembaga Pelatihan Kerja (CRUD Supabase tabel `lpk`).
  *  - Admin : tambah, ubah, hapus
  *  - Staf  : tambah, ubah
- *  - LPK   : melihat daftar & memperbarui profil lembaganya sendiri
  */
 class LpkActivity : BaseListActivity() {
 
@@ -22,6 +22,7 @@ class LpkActivity : BaseListActivity() {
     override val pageSubtitle = "LPK mitra Disnaker Provinsi Riau"
     override val searchHint = "Cari nama LPK, kejuruan, atau alamat"
     override val modul = "LPK"
+    override val allowedRoles = setOf(SessionManager.ROLE_ADMIN, SessionManager.ROLE_STAF) // SKPL UC06
 
     override val filterOptions = listOf(
         "Semua" to null,

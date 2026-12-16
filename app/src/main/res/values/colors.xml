@@ -30,6 +30,8 @@
     <color name="badge_rejected_text">#9F1239</color>
 
     <!-- Text & Neutral Colors -->
+    <color name="role_staf">#B45309</color>
+    <color name="role_lpk">#075985</color>
     <color name="text_primary">#1E293B</color>
     <color name="text_secondary">#64748B</color>
 

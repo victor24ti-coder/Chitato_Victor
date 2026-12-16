@@ -71,7 +71,7 @@ class DashboardFragment : Fragment() {
         }
 
         binding.tvGreeting.text = "Halo, ${session.nama.split(" ").first()}"
-        binding.tvUserRole.text = session.roleLabel
+        terapkanTemaRole()
 
         // Menu modul sesuai role (GridView)
         val moduls = Modul.untukRole(session.role)
@@ -80,6 +80,7 @@ class DashboardFragment : Fragment() {
         binding.gvModul.setOnItemClickListener { _, _, position, _ -> bukaModul(moduls[position].key) }
 
         binding.tvLihatSemua.setOnClickListener { bukaModul(Modul.RIWAYAT) }
+        binding.tvVerifikasiSemua.setOnClickListener { bukaModul(Modul.VERIFIKASI) }
         binding.bellContainer.setOnClickListener {
             bukaModul(if (session.isLpk) Modul.STATUS_SAYA else Modul.VERIFIKASI)
         }
@@ -90,8 +91,21 @@ class DashboardFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         // Refresh setiap kembali ke beranda agar angka selalu terbaru
-        viewModel.load(session.userId, session.isInternal, session.isAdmin, force = true)
+        viewModel.load(session.userId, session.role, force = true)
         tampilkanFoto()
+    }
+
+    /** Warna header & keterangan tugas berbeda per role, agar jelas akun mana yang sedang login */
+    private fun terapkanTemaRole() {
+        val (header, warna, tugas) = when {
+            session.isAdmin -> Triple(R.drawable.bg_header_gradient, R.color.brand_primary, "Monitoring & manajemen sistem")
+            session.isLpk -> Triple(R.drawable.bg_header_lpk, R.color.role_lpk, "Input data & pantau status verifikasi")
+            else -> Triple(R.drawable.bg_header_staf, R.color.role_staf, "Input, pencarian & verifikasi data")
+        }
+        binding.headerDashboard.setBackgroundResource(header)
+        binding.toolbarDashboard.setBackgroundColor(requireContext().getColor(warna))
+        binding.tvUserRole.text = session.roleLabel
+        binding.tvRoleTugas.text = tugas
     }
 
     /** Foto profil pengguna di header (gambar bawaan jika belum ada foto) */
@@ -116,6 +130,8 @@ class DashboardFragment : Fragment() {
 
         val pendingKey = if (session.isLpk) Modul.STATUS_SAYA else Modul.VERIFIKASI
         modulAdapter.setBadge(pendingKey, data.pending)
+        if (session.isAdmin) modulAdapter.setBadge(Modul.PENGGUNA, data.akunMenunggu)
+        renderTindakLanjut(data.tindakLanjut)
         binding.tvBellBadge.visibility = if (data.pending > 0) View.VISIBLE else View.GONE
         binding.tvBellBadge.text = if (data.pending > 99) "99+" else data.pending.toString()
 
@@ -123,12 +139,12 @@ class DashboardFragment : Fragment() {
 
         binding.tvChartTitle.text = data.chartTitle
         binding.tvChartSubtitle.text = data.chartSubtitle
-        val colors = if (session.isLpk) listOf(ChartStyle.HIJAU, ChartStyle.AMBER, ChartStyle.MAROON)
-        else listOf(ChartStyle.MAROON, ChartStyle.AMBER, ChartStyle.ABU)
-        ChartStyle.pie(
-            binding.chartTracerStudy, data.chart, colors,
-            centerText = if (session.isLpk) "Status\nData" else "Alumni\nTracer Study"
-        )
+        val colors = when {
+            session.isLpk -> listOf(ChartStyle.HIJAU, ChartStyle.AMBER, ChartStyle.MAROON)
+            session.isAdmin -> listOf(ChartStyle.MAROON, ChartStyle.AMBER, ChartStyle.BIRU)
+            else -> listOf(ChartStyle.MAROON, ChartStyle.AMBER, ChartStyle.ABU)
+        }
+        ChartStyle.pie(binding.chartTracerStudy, data.chart, colors, centerText = data.chartCenter)
     }
 
     private fun setStat(card: ViewStatCardBinding, stat: DashboardViewModel.Stat, primary: Boolean) {
@@ -136,6 +152,24 @@ class DashboardFragment : Fragment() {
         card.tvStatLabel.text = stat.label
         card.root.setBackgroundResource(if (primary) R.drawable.bg_stat_card_primary else R.drawable.bg_stat_card_amber)
         card.tvStatValue.setTextColor(requireContext().getColor(if (primary) R.color.brand_primary else R.color.brand_secondary))
+    }
+
+    /** Daftar data LPK yang menunggu verifikasi (Staf); ketuk untuk membuka halaman Verifikasi */
+    private fun renderTindakLanjut(list: List<DashboardViewModel.TindakLanjut>?) {
+        binding.panelTindakLanjut.visibility = if (list == null) View.GONE else View.VISIBLE
+        if (list == null) return
+        binding.llTindakLanjut.removeAllViews()
+        binding.tvTindakLanjutKosong.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        list.forEach { t ->
+            val item = layoutInflater.inflate(R.layout.item_data_card, binding.llTindakLanjut, false)
+            item.findViewById<TextView>(R.id.tvTitle).text = t.judul
+            item.findViewById<TextView>(R.id.tvSubtitle).text = "${t.modul} • diajukan ${Fmt.waktu(t.waktu)}"
+            StatusBadge.apply(item.findViewById(R.id.tvStatus), "menunggu")
+            item.findViewById<View>(R.id.metaRow).visibility = View.GONE
+            item.findViewById<android.widget.ImageView>(R.id.ivIcon).setImageResource(R.drawable.ic_shield)
+            item.setOnClickListener { bukaModul(Modul.VERIFIKASI) }
+            binding.llTindakLanjut.addView(item)
+        }
     }
 
     private fun renderAktivitas(list: List<JSONObject>) {

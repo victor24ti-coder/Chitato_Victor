@@ -60,6 +60,7 @@ class TracerFragment : Fragment() {
             // Dibuka dari Modul Layanan (ModulActivity) → tampilkan tombol kembali
             setDisplayHomeAsUpEnabled(requireActivity() !is BaseActivity)
         }
+        binding.toolbarTracer.navigationIcon?.setTint(requireContext().getColor(R.color.white))
 
         binding.rvAlumni.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAlumni.adapter = adapter

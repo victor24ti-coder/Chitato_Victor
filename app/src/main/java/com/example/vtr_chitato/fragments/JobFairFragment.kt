@@ -61,6 +61,7 @@ class JobFairFragment : Fragment() {
             // Dibuka dari Modul Layanan (ModulActivity) → tampilkan tombol kembali
             setDisplayHomeAsUpEnabled(requireActivity() !is BaseActivity)
         }
+        binding.toolbarJobFair.navigationIcon?.setTint(requireContext().getColor(R.color.white))
 
         binding.rvLowongan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLowongan.adapter = adapter
